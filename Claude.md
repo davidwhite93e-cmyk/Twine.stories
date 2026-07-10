@@ -1,0 +1,1 @@
+Read games-list.md and CLAUDE.md. Starting with Priority 1, generate a .twee file for each project in priority order and save to /games/.
