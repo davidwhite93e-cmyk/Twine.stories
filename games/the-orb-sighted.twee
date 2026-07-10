@@ -1,0 +1,174 @@
+:: StoryData
+{
+	"ifid": "3A7E1D92-6C4B-4F8A-B2D5-9E1C4A7F6B23",
+	"format": "SugarCube",
+	"formatVersion": "2.36.1",
+	"start": "Start"
+}
+
+:: StoryInit
+/* Morality / Corruption */
+<<set $corruption to 0>>
+
+/* Relationship (succubus bond) */
+<<set $succubus_bond to 0>>
+
+/* Mystery investigation */
+<<set $clues_found to 0>>
+<<set $exposure to 0>>
+
+/* Time */
+<<set $day to 1>>
+
+/* Persistent world flags */
+<<set $visited_archive to false>>
+<<set $visited_lyssandra to false>>
+<<set $visited_rook to false>>
+
+:: Start [chapter1]
+Special Collections closes to the public at nine, but work-study doesn't. You're still shelving estate donations at half past eleven when you find the box nobody logged: ironwood, chained shut, tagged in a script your professor would call "decorative" if you showed her — except you know handwriting when you see it, and this is a warning, not a decoration.
+
+You open it anyway. Some habits are older than good sense.
+
+Inside: a sphere of glass no bigger than your fist, and inside //that//, curled small and pale, something with the unmistakable shape of a woman. The moment your fingers touch the glass, the room changes — not the room itself, but what you can see of it. Faint spheres of light bloom into view around the exit sign, around your own reflection in the window, around the ironwood box itself: Orbs, dozens of them, threaded through the ordinary world like they'd always been there and you'd simply never had the eyes for it.
+
+The glass sphere cracks a hairline. A voice arrives directly behind your thoughts, warm and amused and very old.
+
+//"Finally,"// it says. //"Someone who actually looks."//
+
+You have $corruption corruption, $succubus_bond bond with whatever's in that sphere, and no idea what you've just done.
+
+[[Get out of the archive before someone notices->Campus at Dusk]]
+
+:: Campus at Dusk [chapter1 hub]
+Your dorm room, an hour later. The orb sits on your desk, humming faintly under a hoodie you threw over it, as if that helps.
+
+Bond: $succubus_bond | Corruption: $corruption | Exposure: $exposure | Clues: $clues_found | Night: $day
+
+<<if $exposure gte 3>>
+Someone in the archive stairwell watched you leave tonight a beat too long to be nothing.
+<</if>>
+
+What do you do with what's left of the night?
+
+<<link "Dig through the Special Collections records" "The Archive Stacks">><</link>>
+
+<<link "Sit with the orb and listen" "The Bound Voice">><</link>>
+
+<<link "Find Rook at the off-book Reading Circle" "Rook's Offer">><</link>>
+
+<<link "Turn off the light — end the night" "Night's Reckoning">><</link>>
+
+:: The Archive Stacks [chapter1 mystery]
+The public catalog terminal is still logged in from your shift. Somewhere in these records is whoever thought Item 114 needed an ironwood box and a chain instead of a shelf number.
+
+<<link "Search the public catalog carefully" "Archive Findings">>
+	<<set $clues_found += 1>>
+	<<set $visited_archive to true>>
+<</link>>
+
+<<link "Use your work-study badge on the restricted vault instead" "Archive Findings">>
+	<<set $clues_found += 2>>
+	<<set $exposure += 2>>
+	<<set $visited_archive to true>>
+<</link>>
+
+:: Archive Findings [chapter1 mystery]
+<<if $exposure gte 2>>
+The vault badge-reader logs your entry with a soft click that sounds louder than it should. Behind the front desk, a woman who is definitely not a work-study student is watching a monitor you can't see. She doesn't stop you. She also doesn't look away.
+
+Inside, you find it: an accession card, decades old, reading only //"Warden's Seal — Item 114. Do not catalog. Do not open."// No donor name. No department. Someone erased those on purpose.
+<<else>>
+Nothing in the public catalog mentions Item 114 by name, but you find an old cross-reference: a decommissioned department called "Special Wardenship," folded into general archives sometime in the '70s and never mentioned again. Whoever they were, they left the box behind — and forgot to take their secret with them.
+<</if>>
+
+<<link "Back to your dorm" "Campus at Dusk">><</link>>
+
+:: The Bound Voice [chapter1 relationship]
+You pull the hoodie off the sphere. The crack in the glass hasn't grown, but the shape inside has stopped curling in on itself — like it's finally comfortable enough to unfold.
+
+//"You came back,"// the voice says, and it sounds, absurdly, pleased.
+
+<<link "Ask who bound her, and why" "Lyssandra Draws Closer">>
+	<<set $succubus_bond += 1>>
+	<<set $clues_found += 1>>
+	<<set $visited_lyssandra to true>>
+<</link>>
+
+<<link "Ask what she wants from you" "Lyssandra Draws Closer">>
+	<<set $succubus_bond += 2>>
+	<<set $visited_lyssandra to true>>
+<</link>>
+
+<<link "Tell her to be quiet — you're not doing this tonight" "Lyssandra Draws Closer">>
+	<<set $succubus_bond -= 1>>
+	<<set $visited_lyssandra to true>>
+<</link>>
+
+:: Lyssandra Draws Closer [chapter1 relationship]
+<<if $succubus_bond gte 2>>
+//"What I want,"// she says, //"is very simple. I want out. I want you. Not necessarily in that order."// The glass is warm under your palm now, warmer than glass has any right to be. You should be more alarmed than you are.
+<<set $corruption += 1>>
+<<elseif $succubus_bond lte -1>>
+She goes quiet — not sulking, you don't think. Considering. //"As you like,"// she says at last. //"I've waited longer than you've been alive. I can wait through your sleep schedule."//
+<<else>>
+//"A Warden built this cage,"// she says, and for a moment the amusement drops out of her voice entirely. //"You'll want to know why, before you decide what you are to me."//
+<</if>>
+
+<<link "Back to your dorm" "Campus at Dusk">><</link>>
+
+:: Rook's Offer [chapter1 morality]
+The Reading Circle meets in a converted TA office that smells like candle smoke and printer toner. Rook is the only one still there, cross-legged on the desk, reading something that is definitely not for their comp lit seminar.
+
+"Sight opened tonight, didn't it," Rook says, not a question. "I can feel it on you. I can also teach you how to talk to whatever's inside that thing properly — safely — instead of guessing. Costs something, though. Always does."
+
+<<link "Take the offer" "Rook's Price">>
+	<<set $corruption += 3>>
+	<<set $visited_rook to true>>
+<</link>>
+
+<<link "Ask what it costs, before agreeing to anything" "Rook's Price">>
+	<<set $clues_found += 1>>
+	<<set $visited_rook to true>>
+<</link>>
+
+<<link "Refuse outright" "Rook's Price">>
+	<<set $visited_rook to true>>
+<</link>>
+
+:: Rook's Price [chapter1 morality]
+<<if $corruption gte 3>>
+Rook draws a shape on the back of your hand with a fingertip that isn't quite warm enough to be human. It doesn't hurt. That's what worries you, later, lying awake — that it should have hurt, and didn't.
+
+"There," Rook says. "Now it'll actually listen when you talk back."
+<<else>>
+Rook shrugs, unbothered. "Circle meets Thursdays. Offer doesn't expire — not for someone carrying what you're carrying."
+<</if>>
+
+<<link "Back to your dorm" "Campus at Dusk">><</link>>
+
+:: Night's Reckoning [chapter1]
+You finally kill the desk lamp. The orb keeps humming under its hoodie, patient in a way that feels less like sleep and more like waiting.
+
+Bond: $succubus_bond | Corruption: $corruption | Exposure: $exposure | Clues: $clues_found
+
+<<if $exposure gte 3>>
+Somewhere on campus, someone is writing a report about a work-study student with unauthorized vault access. You don't know that yet. You will.
+<<elseif $succubus_bond gte 3>>
+You fall asleep faster than you should, and dream in a voice that isn't yours.
+<</if>>
+
+<<set $day += 1>>
+
+[[Try to sleep->Second Night]]
+
+:: Second Night [chapter1 hook]
+/* HOOK: Night 2+ not yet built. Future work: a Warden-contact branch if
+   $exposure crosses a threshold, deepening intimacy/corruption spiral if
+   $succubus_bond rises unchecked, Rook's circle offering a second (worse)
+   bargain once $corruption gte 3, and the actual reveal of who bound
+   Lyssandra and why, gated behind $clues_found. This stub intentionally
+   has no outgoing links — do not treat as a bug. */
+You don't dream, exactly. You just stop being sure where the archive ends and your own head begins.
+
+//This is as far as the current build goes.//
