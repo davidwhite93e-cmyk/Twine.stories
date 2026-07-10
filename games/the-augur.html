@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>The Augur</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/twine2/2.7.4/twine2.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/sugarcube/2.36.1/sugarcube.min.js"></script>
+	<style>
+		body {
+			font-family: Georgia, serif;
+			line-height: 1.6;
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+			background: #0f0a12;
+			color: #cdb8e0;
+		}
+		#passages {
+			background: #1a1425;
+			padding: 30px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+		}
+		a.link-internal {
+			color: #9d7fb8;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		a.link-internal:hover {
+			color: #b896d0;
+		}
+		.stats {
+			margin: 15px 0;
+			padding: 10px;
+			background: #0f0a12;
+			border-left: 3px solid #9d7fb8;
+			font-size: 0.9em;
+		}
+	</style>
+</head>
+<body>
+<div id="passages"></div>
+
+<tw-storydata>
+	<tw-storydata ifid="6D3F2E1C-9D6F-6G2C-E5H4-3F8G1D6C2E49" format="SugarCube" formatVersion="2.36.1" start="Start" tags="urban-fantasy foresight supernatural">
+		<tw-passagedata pid="1" name="StoryInit" tags="script">
+/* Foresight */
+<<set $visions_received to 0>>
+<<set $prophecies_acted_on to 0>>
+
+/* Household Management */
+<<set $household_size to 2>>
+<<set $household_morale to 3>>
+<<set $household_resources to 8>>
+
+/* Ability Progression */
+<<set $clarity_level to 1>>
+<<set $control_level to 1>>
+
+/* Consequences */
+<<set $interventions to 0>>
+<<set $tragedies_prevented to 0>>
+<<set $unexpected_side_effects to 0>>
+
+/* Daily life */
+<<set $day to 1>>
+<<set $morning_tasks to 0>>
+
+/* Hub tracking */
+<<set $visited_household to false>>
+<<set $visited_vision to false>>
+<<set $visited_work to false>>
+		</tw-passagedata>
+		<tw-passagedata pid="2" name="Start" tags="chapter1">
+The visions start small. A missed phone call. A stranger's face. The smell of rain. Then larger: a car accident three blocks away that never happens because you called your sister and asked her not to drive home that way. A coworker's confession before he was ready to make it. A fire in the building next door, averted because you mentioned it casually to the superintendent over coffee.
+
+You're an Augur. You see futures that haven't chosen themselves yet, and you've learned — carefully, quietly — how to make some of them never arrive.
+
+The cost, nobody mentions.
+
+You live with your sister Maya and her daughter Iris, whose father left when her mother's visions got too strange to live with. This morning, you woke knowing something is going to happen. You don't know what yet. But your gift is singing.
+
+<div class="stats">Visions: $visions_received | Clarity: $clarity_level | Household: $household_morale | Day: $day</div>
+
+[[Start the morning routine->Morning Rituals]]
+		</tw-passagedata>
+		<tw-passagedata pid="3" name="Morning Rituals" tags="chapter1 hub">
+Coffee and silence. Iris is still asleep. Maya is in her home office, taking calls about a court case — she's a lawyer, which means she's very good at not believing things until they're proven, which makes living with an Augur complicated.
+
+<div class="stats">Household morale: $household_morale | Resources: $household_resources | Day: $day</div>
+
+What draws your attention?
+
+<<link "Practice clarity meditation (improves focus)" "Clarity Practice">>
+	<<set $clarity_level += 1>>
+	<<set $visited_vision to true>>
+<</link>>
+
+<<link "Check on Iris before work" "Iris Check">>
+	<<set $visited_household to true>>
+<</link>>
+
+<<link "Call in sick and wait for the vision to clarify" "Vision Wait">>
+	<<set $morning_tasks += 1>>
+	<<set $household_resources -= 1>>
+	<<set $visited_vision to true>>
+<</link>>
+
+<<link "Go to work as normal" "Work Day">>
+	<<set $morning_tasks += 1>>
+	<<set $visited_work to true>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="4" name="Clarity Practice" tags="chapter1 ability">
+You sit at the kitchen table and let the future noise quiet. The visions don't stop, but they focus: crystal clear, a future that's almost solid. You see yourself at work. You see a conversation. You see Maya getting a call about something.
+
+Not catastrophic. Not yet. But the shape of a decision point is forming.
+
+<<link "Back to morning decisions" "Morning Rituals">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="5" name="Iris Check" tags="chapter1 household">
+She's seven and still thinks you're magical, which is funny because it's technically true. She's also having a nightmare you didn't foresee — it doesn't work on children the same way, something about their futures being too fluid.
+
+"There's something bad," she says, still half-asleep. "Can you stop it?"
+
+You could promise. You're good at promises.
+
+<<link "Tell her yes, you'll stop it" "Iris Response Warm">>
+	<<set $household_morale += 1>>
+	<<set $interventions += 1>>
+<</link>>
+
+<<link "Tell her truthfully: sometimes you can't" "Iris Response Honest">>
+	<<set $clarity_level += 1>>
+<</link>>
+
+<<link "Say nothing — just hold her while the vision fades" "Iris Response Silent">>
+	<<set $household_morale += 1>>
+<</link>>
+
+<<link "Go back to your room — you need focus" "Iris Response Distant">>
+	<<set $household_morale -= 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="6" name="Iris Response Warm" tags="chapter1 household">
+She settles, trusting. You mean it, but you also know you can't promise what the future will do. Still, the weight of her faith in you is worth something.
+
+<<link "Back to morning decisions" "Morning Rituals">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="7" name="Iris Response Honest" tags="chapter1 household">
+She watches you with those eyes that are too old for seven. "Like the bad thing with Dad?" she says.
+
+You didn't prevent that. You saw it coming and didn't act. She remembers.
+
+<<link "Back to morning decisions" "Morning Rituals">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="8" name="Iris Response Silent" tags="chapter1 household">
+Sometimes the best gift is presence, not prophecy. She falls back asleep against your shoulder, and for a moment the visions go quiet.
+
+<<link "Back to morning decisions" "Morning Rituals">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="9" name="Iris Response Distant" tags="chapter1 household">
+She goes rigid under the covers. By the time you leave, she's stopped asking.
+
+<<link "Back to morning decisions" "Morning Rituals">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="10" name="Vision Wait" tags="chapter1 foresight">
+You call your job and let them know you're sick. It's not entirely a lie — the visions are giving you a headache, the kind that doesn't have a name in any medical textbook.
+
+By noon, the clarity arrives: your boss is going to get bad news about her daughter. You've been seeing it for weeks but didn't want to act. Today is the day she finds out, and if you're at work, you'll have to watch her face as the world changes.
+
+<<set $visions_received += 1>>
+
+<<link "Go to work anyway — professional distance helps" "Work Day">><</link>>
+
+<<link "Go see your boss in person. Tell her what you know" "Vision Intervention">>
+	<<set $prophecies_acted_on += 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="11" name="Vision Intervention" tags="chapter1 consequence">
+You show up at her office unannounced. It's reckless. It's also the most honest thing you can do.
+
+"I had a feeling you might need to talk today," you say.
+
+She stares. Then her phone buzzes. The hospital. Her daughter. Not critical, but enough.
+
+"How did you—" she starts.
+
+You don't answer. Some truths aren't yours to tell her. But she'll remember that you were there, and she'll wonder. Everyone wonders, eventually.
+
+<<set $unexpected_side_effects += 1>>
+
+<<link "Go home" "Evening Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="12" name="Work Day" tags="chapter1 respite">
+Eight hours of ordinary, which feels like a luxury. Your coworkers don't ask you about futures. They ask about spreadsheets, about reports, about whether the coffee in the break room is still poison. It's almost peaceful.
+
+At 3 p.m., your boss gets the call. Her daughter is okay, but she's scared, and scared is all a future needs to fall apart. You watch her cry in her office behind glass walls and know you could have stopped this. You chose not to.
+
+<<set $visions_received += 1>>
+
+<<link "Go home" "Evening Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="13" name="Evening Reflection" tags="chapter1 hook">
+Maya makes dinner. Iris talks about her day. You're present, you're listening, you're also five futures ahead, watching the consequences of what you did or didn't do today ripple forward.
+
+The household is fed. The household is safe. But something is changing in the futures you see — the ones where you intervene, the ones where you don't, they're slowly becoming the same story.
+
+And you're beginning to wonder if that's the point.
+
+<<set $day += 1>>
+
+//This is as far as the current build goes.//
+		</tw-passagedata>
+	</tw-storydata>
+</body>
+</html>

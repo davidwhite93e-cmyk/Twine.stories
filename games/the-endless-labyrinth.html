@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>The Endless Labyrinth</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/twine2/2.7.4/twine2.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/sugarcube/2.36.1/sugarcube.min.js"></script>
+	<style>
+		body {
+			font-family: Georgia, serif;
+			line-height: 1.6;
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+			background: #0d0f0a;
+			color: #c8d4c4;
+		}
+		#passages {
+			background: #151813;
+			padding: 30px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+		}
+		a.link-internal {
+			color: #8fa87f;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		a.link-internal:hover {
+			color: #afc9a0;
+		}
+		.stats {
+			margin: 15px 0;
+			padding: 10px;
+			background: #0d0f0a;
+			border-left: 3px solid #8fa87f;
+			font-size: 0.9em;
+		}
+	</style>
+</head>
+<body>
+<div id="passages"></div>
+
+<tw-storydata>
+	<tw-storydata ifid="5E2C3F1A-7B4D-4E9A-C3F2-1D6E8B4A9C27" format="SugarCube" formatVersion="2.36.1" start="Start" tags="fantasy exploration rpg">
+		<tw-passagedata pid="1" name="StoryInit" tags="script">
+/* Resources */
+<<set $supplies to 10>>
+<<set $water to 8>>
+<<set $torch to 5>>
+
+/* Companions */
+<<set $companions to 1>>
+<<set $companion_morale to 3>>
+
+/* Items & Relics */
+<<set $relics to 0>>
+<<set $equipment to ["Worn Rope", "Lockpick"]>>
+
+/* Exploration */
+<<set $depth to 1>>
+<<set $routes_mapped to 0>>
+
+/* Reputation */
+<<set $reputation_explorers to 0>>
+<<set $reputation_locals to 0>>
+
+/* Time */
+<<set $day to 1>>
+
+/* Hub tracking */
+<<set $visited_shrine to false>>
+<<set $visited_companions to false>>
+<<set $visited_supplies to false>>
+		</tw-passagedata>
+		<tw-passagedata pid="2" name="Start" tags="chapter1">
+The Labyrinth doesn't end. Everyone knows that. It shifts, extends, breathes — and somewhere in its deepest levels lies the Center, or a myth about the Center, or the reason people stop looking when they've been down long enough.
+
+You wake at Threshold Camp, where the stone mouth opens and the expedition organizers still believe they've found the bottom. Your rope kit is packed, your water ration is rationed, and your expedition charter says you owe them three weeks' exploration or three hundred gold by contract.
+
+You have supplies $supplies, water $water, $companions companions, and nothing but curiosity keeping you from selling your rope and going home.
+
+//The Labyrinth opens before you. Always.//
+
+[[Descend into Depth Level One->The Upper Vaults]]
+		</tw-passagedata>
+		<tw-passagedata pid="3" name="The Upper Vaults" tags="chapter1 hub">
+Weathered stone, ancient air, the kind of dark that makes your lantern feel like a candle in an ocean. The vaults stretch in three directions — and behind you, a fourth passage you recognize: the way back.
+
+<div class="stats">Depth: <<print $depth>> | Supplies: <<print $supplies>> | Companions: <<print $companions>> | Relics: <<print $relics>> | Day: <<print $day>></div>
+
+The expedition maps are five hundred years old and written in three different hands. At least two of those hands are marked "presumed lost."
+
+<<link "Scout the Eastern descent (costs supplies)" "Eastern Descent">>
+	<<set $supplies -= 1>>
+<</link>>
+
+<<link "Follow the old expedition markers West" "Western Route">>
+<</link>>
+
+<<link "Rest and gather information at Threshold Camp" "Rest Passage">>
+	<<set $day += 1>>
+	<<set $supplies -= 1>>
+<</link>>
+
+<<link "Go deeper without a mapped route" "Unmapped Depths">>
+	<<set $supplies -= 2>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="4" name="Eastern Descent" tags="chapter1 exploration">
+The passage slopes down in switchbacks. Your rope holds. Your companions grumble less with every relic chamber you pass — three sealed alcoves, each carved with a symbol that shifts when you're not looking at it directly.
+
+One chamber is open.
+
+<<if $supplies gte 5>>
+<<link "Carefully loot the open chamber" "Eastern Findings">>
+	<<set $relics += 1>>
+	<<set $supplies -= 1>>
+<</link>>
+<</if>>
+
+<<link "Leave it untouched" "Eastern Findings">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="5" name="Eastern Findings" tags="chapter1 exploration">
+<<if $relics gt 0>>
+A smooth disc of black stone, warm to the touch, bearing a single mark your hands can read better than your eyes can. Your expedition charter says that's a Tier-Three relic. That's also a reason to come back with more people, or not at all.
+
+<<set $reputation_explorers += 1>>
+<<else>>
+The chamber holds nothing but dust. The disappointment follows you back up.
+<</if>>
+
+<<link "Back to the Upper Vaults" "The Upper Vaults">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="6" name="Western Route" tags="chapter1 exploration">
+The old markers are still here, but fresher than they should be. Someone mapped this ten years ago, maybe less. The passage opens into a grotto where the walls aren't stone.
+
+They're carved. All of them. Millions of words in a script that predates the expedition charter, the war, the founding of Threshold itself. Your companion grabs your arm.
+
+"We shouldn't be here," they whisper.
+
+<<link "Photograph the script (costs supplies)" "Western Findings">>
+	<<set $supplies -= 2>>
+	<<set $clues_found to 1 if !$clues_found>>
+<</link>>
+
+<<link "Respect the warning" "Western Findings">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="7" name="Western Findings" tags="chapter1 exploration">
+<<if $supplies lt 8>>
+You spend an hour documenting what you can. The script resists photographing — the stone catches light wrong, the images blur. But you make notes. Whatever the Center is, these walls are part of asking the question.
+
+<<set $reputation_explorers += 1>>
+<<else>>
+You leave the grotto as you found it. Mysteries that have waited this long can wait longer, and the Labyrinth punishes curiosity by taking everything: rope, water, companions, time.
+<</if>>
+
+<<link "Back to the Upper Vaults" "The Upper Vaults">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="8" name="Unmapped Depths" tags="chapter1 exploration">
+No rope markers, no expedition maps, just the sound of your footsteps and your companion's increasingly shallow breathing. The passage descends into spirals you're not sure you can retrace.
+
+<<if $supplies gte 3>>
+<<link "Press deeper — it opens out ahead" "Unmapped Discoveries">>
+	<<set $supplies -= 2>>
+	<<set $depth += 1>>
+	<<set $companion_morale -= 1>>
+<</link>>
+<<else>>
+You can't afford this. Not now.
+<</if>>
+
+<<link "Turn back" "The Upper Vaults">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="9" name="Unmapped Discoveries" tags="chapter1 exploration">
+It //does// open out. A cavern so large your lantern light doesn't find the far wall. The floor beneath your feet isn't stone — it's worked marble, smoothed by hands that stopped visiting centuries ago.
+
+In the center: a door. Sealed. And above it, carved deep enough to touch:
+
+**THE CENTER LIES FURTHER STILL.**
+
+Your companion won't go near it.
+
+<<set $depth += 1>>
+<<link "Return to Threshold with this discovery" "Day Break">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="10" name="Rest Passage" tags="chapter1 respite">
+Threshold Camp feeds you thin soup and asks questions you can't answer. The expedition master marks your charter: one day down, depths to go. Your companion sits by the fire, watching the Labyrinth's mouth like it might close.
+
+"People don't usually come back," they say. "From depths that deep. But you did. So maybe you know something."
+
+They don't ask what. Threshold Camp doesn't believe in what.
+
+<<link "Prepare for another descent" "The Upper Vaults">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="11" name="Day Break" tags="chapter1 hook">
+The expedition master barely glances at your notes. The marble door means nothing to her. But the relic, if you brought one, means everything — means you saw something that had never been seen before, means the Center got an inch closer.
+
+//This is as far as the current build goes.//
+		</tw-passagedata>
+	</tw-storydata>
+</body>
+</html>

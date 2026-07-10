@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>This Is the Way</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/twine2/2.7.4/twine2.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/sugarcube/2.36.1/sugarcube.min.js"></script>
+	<style>
+		body {
+			font-family: Georgia, serif;
+			line-height: 1.6;
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+			background: #1a1410;
+			color: #d4c4b4;
+		}
+		#passages {
+			background: #2a1f18;
+			padding: 30px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+		}
+		a.link-internal {
+			color: #b8906f;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		a.link-internal:hover {
+			color: #d4a886;
+		}
+		.stats {
+			margin: 15px 0;
+			padding: 10px;
+			background: #1a1410;
+			border-left: 3px solid #b8906f;
+			font-size: 0.9em;
+		}
+	</style>
+</head>
+<body>
+<div id="passages"></div>
+
+<tw-storydata>
+	<tw-storydata ifid="7F4E2D1B-8C5E-5F1B-D4G3-2E7F9C5B1D38" format="SugarCube" formatVersion="2.36.1" start="Start" tags="fantasy adventure palanthidian">
+		<tw-passagedata pid="1" name="StoryInit" tags="script">
+/* Resources */
+<<set $coin to 15>>
+<<set $supplies to 3>>
+
+/* Reputation */
+<<set $reputation_merchants to 0>>
+<<set $reputation_militia to 0>>
+<<set $reputation_wayfarers to 0>>
+
+/* Moral Code (The Way) */
+<<set $honor to 0>>
+<<set $betrayals to 0>>
+
+/* Contracts */
+<<set $active_contract to "">>
+<<set $contracts_completed to 0>>
+
+/* Knowledge */
+<<set $lore_discovered to 0>>
+<<set $settlements_visited to 0>>
+
+/* Time */
+<<set $day to 1>>
+
+/* Hub tracking */
+<<set $visited_tavern to false>>
+<<set $visited_caravan to false>>
+<<set $visited_ruins to false>>
+		</tw-passagedata>
+		<tw-passagedata pid="2" name="Start" tags="chapter1">
+You are a Palanthidian. The Way runs through your blood like scar tissue — deeper than bone, older than nation. The warrior's code isn't something you learned; it's what remains when everything else burns away.
+
+Today you stand in the crossroads town of Ash-Bereth with fifteen gold, dust-worn boots, and three days' rations. The notice boards hold seventeen contracts. The merchants' guild is hiring. A caravan east is paying for blades. And in the tavern, someone just asked the bartender if anyone here knew //the// old warrior code.
+
+They were asking about you. Or they will be.
+
+//The Way demands you choose carefully.//
+
+[[Enter the Tavern->Ash-Bereth Tavern]]
+		</tw-passagedata>
+		<tw-passagedata pid="3" name="Ash-Bereth Tavern" tags="chapter1 hub">
+Burned oak beams, a fireplace that spits more smoke than heat, and the kind of quiet that means people have been talking about you already. A woman in merchant silks sits at a corner table. Next to the bar, a militia officer drinks alone.
+
+<div class="stats">Honor: $honor | Coin: $coin | Reputation (Merchants/Militia/Wayfarers): $reputation_merchants / $reputation_militia / $reputation_wayfarers | Contracts: $contracts_completed</div>
+
+The bartender slides you a drink you didn't order. "On the house," he says. "For a Palanthidian."
+
+<<link "Speak with the merchant" "Merchant's Proposal">>
+	<<set $visited_tavern to true>>
+<</link>>
+
+<<link "Join the militia officer" "Militia's Offer">>
+	<<set $visited_tavern to true>>
+<</link>>
+
+<<link "Ask about the old code — the one that was asked for" "Code Question">>
+	<<set $visited_tavern to true>>
+<</link>>
+
+<<link "Leave and find the caravan instead" "Caravan Meeting">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="4" name="Merchant's Proposal" tags="chapter1 contract">
+"Palanthidian code," she says, studying you over her cup. "Means you don't break oath once sworn. I have goods headed to Keth. Bandits own the roads now. I need an escort who won't betray me to them for better gold."
+
+She slides a purse across the table. Thirty gold.
+
+"Twenty now, ten when we arrive. And if you break the Way, well. Everyone dies."
+
+<<link "Swear the oath" "Merchant Outcome">>
+	<<set $active_contract to "Merchant Escort">>
+	<<set $gold += 20>>
+	<<set $reputation_merchants += 2>>
+	<<set $honor += 1>>
+<</link>>
+
+<<link "Refuse — you have better options" "Merchant Outcome">>
+	<<set $reputation_merchants -= 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="5" name="Merchant Outcome" tags="chapter1 contract">
+<<if $active_contract eq "Merchant Escort">>
+You shake her hand. The contract is written in your bones now.
+
+"Good," she says. "We leave at dawn. And warrior? Don't let me down."
+<<else>>
+She sets the purse back. "Your loss," she says, and returns to her drink.
+<</if>>
+
+<<link "Back to the tavern" "Ash-Bereth Tavern">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="6" name="Militia's Offer" tags="chapter1 contract">
+The officer doesn't look up from his drink. "Ash-Bereth militia. We're hiring for garrison work. Steady coin, no glamour. Twenty gold a tenday, guaranteed."
+
+He finally meets your eyes. "We don't need heroes. We need people who do what they promise."
+
+<<link "Take the garrison contract" "Militia Outcome">>
+	<<set $active_contract to "Garrison">>
+	<<set $gold += 20>>
+	<<set $reputation_militia += 2>>
+	<<set $honor += 1>>
+<</link>>
+
+<<link "Decline" "Militia Outcome">>
+	<<set $reputation_militia -= 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="7" name="Militia Outcome" tags="chapter1 contract">
+<<if $active_contract eq "Garrison">>
+The officer nods slightly. "Report to Captain Vess at dawn." He slides his chair back and leaves.
+<<else>>
+He seems unsurprised. "Palanthidians always were too good for garrison work," he says to his drink.
+<</if>>
+
+<<link "Back to the tavern" "Ash-Bereth Tavern">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="8" name="Code Question" tags="chapter1 mystery">
+The tavern goes quiet. Even the fire seems to listen.
+
+"There's only one code," the bartender says carefully. "The Way of Palanth. If you're asking about it, you already know it. So either you don't, or you're testing me."
+
+He sets down his glass. "Which is it?"
+
+<<link "I'm testing you" "Code Revelation">>
+	<<set $honor += 2>>
+	<<set $lore_discovered += 1>>
+<</link>>
+
+<<link "I'm lost" "Code Revelation">>
+	<<set $honor -= 1>>
+	<<set $lore_discovered += 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="9" name="Code Revelation" tags="chapter1 mystery">
+"The Way is simple," the bartender says. "Oath before life. Contract before coin. The truth before comfort. Palanthidian warriors die rather than break those three things."
+
+He leans in. "But the code broke. Thirty years ago, when Palanth fell. The warriors sworn to protect the city chose something else — chose power, chose loyalty to a warlord instead of the code itself. That's when the code went silent."
+
+His eyes find yours. "Until someone like you shows up."
+
+<<link "Back to the tavern" "Ash-Bereth Tavern">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="10" name="Caravan Meeting" tags="chapter1 contract">
+The caravan is a mile east, camped by the river. The master is a weathered Waylander who hires mercenaries the way other people hire horses.
+
+"Blade-work, six days to Keth. Fifty gold if we arrive intact. Double if we arrive with the cargo still good and nobody dead that I didn't authorize." She spits. "The Way?"
+
+<<link "Swear it" "Caravan Outcome">>
+	<<set $active_contract to "Caravan Guard">>
+	<<set $gold += 50>>
+	<<set $honor += 1>>
+	<<set $reputation_wayfarers += 2>>
+<</link>>
+
+<<link "Decline" "Caravan Outcome">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="11" name="Caravan Outcome" tags="chapter1 contract">
+<<if $active_contract eq "Caravan Guard">>
+"Then we're settled," the Waylander says. "You break oath, I break you. Understood?"
+
+It is.
+<<else>>
+She moves on to the next merc in line. Nothing personal. Just business.
+<</if>>
+
+<<link "Set out" "Day One">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="12" name="Day One" tags="chapter1 hook">
+The road out of Ash-Bereth stretches north and east. Your contract — whichever you chose — waits ahead. The Way waits. And somewhere in Palanth's ruins, a story waits to be answered.
+
+//This is as far as the current build goes.//
+		</tw-passagedata>
+	</tw-storydata>
+</body>
+</html>

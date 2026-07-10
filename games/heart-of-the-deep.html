@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Heart of the Deep</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/twine2/2.7.4/twine2.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/sugarcube/2.36.1/sugarcube.min.js"></script>
+	<style>
+		body {
+			font-family: Georgia, serif;
+			line-height: 1.8;
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+			background: #0a0d14;
+			color: #b0b8c0;
+		}
+		#passages {
+			background: #121820;
+			padding: 40px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.7);
+		}
+		a.link-internal {
+			color: #6a8a9f;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		a.link-internal:hover {
+			color: #8ab0c8;
+		}
+		.choice-note {
+			margin-top: 20px;
+			padding: 15px;
+			background: #0a0d14;
+			border-left: 3px solid #6a8a9f;
+			font-size: 0.95em;
+			font-style: italic;
+		}
+	</style>
+</head>
+<body>
+<div id="passages"></div>
+
+<tw-storydata>
+	<tw-storydata ifid="9H6E5D3B-2F8H-8I4E-G7J6-5H1I3F8E4G6B" format="SugarCube" formatVersion="2.36.1" start="Start" tags="dark-fantasy exploration atmospheric">
+		<tw-passagedata pid="1" name="StoryInit" tags="script">
+/* Discovery / Lore */
+<<set $truths_learned to 0>>
+<<set $depths_descended to 0>>
+
+/* Atmosphere */
+<<set $sanity to 5>>
+<<set $wonder to 3>>
+
+/* Choices made */
+<<set $sacrifices to 0>>
+<<set $alliances to 0>>
+
+/* Hub tracking */
+<<set $visited_entrance to false>>
+<<set $visited_city to false>>
+		</tw-passagedata>
+		<tw-passagedata pid="2" name="Start" tags="chapter1">
+You descended for three days and found a city that shouldn't exist.
+
+The stone walls remember civilizations that have forgotten themselves. The air tastes of salt and something older than salt, something that was breathing before your species learned to. Light comes from nowhere — there are no sun, no torches, no visible source, just stone that glows softly as if remembering the sun from far above.
+
+The city is empty. That's what troubles you most. Not that it's abandoned, but that it was built for silence. The architecture expects no one to speak here. The walls are carved with warnings in seven dead languages, all of them saying the same thing:
+
+**DO NOT WAKE IT.**
+
+You stand in a plaza at the city's edge, and you have two choices. Go deeper into the city, toward the light, toward the buried heart. Or turn back, seal the entrance, let the city sleep another thousand years undisturbed.
+
+You can't do both.
+
+<div class="choice-note">
+Choose carefully. These early decisions matter.
+</div>
+
+[[Descend into the city->City Depths]]
+
+[[Seal the entrance and retreat->The Way Back]]
+		</tw-passagedata>
+		<tw-passagedata pid="3" name="City Depths" tags="chapter1 descent">
+The streets open like memory. You walk past monuments to things that had no names, past temples carved from single stones the size of cathedrals, past statues of entities whose proportions make your eyes hurt when you look at them directly.
+
+The light grows brighter. The warnings grow more desperate.
+
+You find an archive — a chamber where stone tablets line the walls like books. The script is ancient, but you can read enough: accounts of a civilization that reached for something divine and grasped it. They paid for that grasp. The words repeat like prayer:
+
+**THE HEART MUST NOT WAKE. THE HEART MUST NOT WAKE.**
+
+Deeper still, you find a temple. At its center: a pool of black water that reflects nothing, not even light. And in that pool, at the very bottom where your eye can almost reach: something huge and patient, waiting.
+
+The presence is not hostile. It is not friendly. It is, simply, aware that you are there.
+
+<<set $truths_learned += 1>>
+<<set $depths_descended += 1>>
+<<set $wonder += 2>>
+<<set $sanity -= 1>>
+
+<<link "Approach the pool and look deeper" "The Gaze">>
+<</link>>
+
+<<link "Flee the temple and return to the entrance" "Return to Entrance">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="4" name="The Gaze" tags="chapter1 revelation">
+You can't help it. You kneel at the pool's edge and look down.
+
+The thing looks back.
+
+It doesn't move. It doesn't speak. But in that moment of contact, your mind floods with visions: the city being built by hands that had too many fingers. An ascension ceremony, ancient beyond measure. A hunger that has slept for epochs, and the chains that keep it sleeping. And finally — the most terrible knowledge — the realization that those chains are weakening. They have been weakening for thousands of years.
+
+The city's builders didn't abandon it. They became its guardians. And they are all dead.
+
+<<set $truths_learned += 2>>
+<<set $sanity -= 2>>
+<<set $wonder += 1>>
+
+You need to choose. Quickly.
+
+<<link "Try to strengthen the chains (unknown cost)" "Strengthen Choice">>
+<</link>>
+
+<<link "Run. Tell the world what waits below" "Flee and Reveal">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="5" name="Strengthen Choice" tags="chapter1 sacrifice">
+You place your hands on the black water. It's warm. It welcomes you.
+
+The strengthening doesn't require pain — it requires //meaning//. It requires you to offer something the sleeping thing would value, something it would accept as a binding promise.
+
+You offer your future. Not your life, but every tomorrow that isn't already decided. The thing in the pool accepts. The chains glow with the light of your sacrifice, and for a moment, the city sings a song of relief so profound it breaks your heart.
+
+But you're trapped now. You can't leave. The magic won't let you. You're part of the binding now, another guardian for an age that will never come.
+
+<<set $sacrifices += 1>>
+<<set $sanity -= 1>>
+
+[[Become the Warden->Warden's Vigil]]
+		</tw-passagedata>
+		<tw-passagedata pid="6" name="Warden's Vigil" tags="chapter1 ending">
+Days blur into weeks into seasons. You don't age. You don't hunger. You don't sleep, but you rest in a way sleep never offered.
+
+The city becomes familiar. You learn its language, read its histories, understand what its builders tried to prevent. You become the last guardian of a secret older than your civilization, keeper of a binding made of sacrifice and will.
+
+Sometimes you wonder if this was always how it would end. Some choices don't have escapes — they have depths.
+
+The Heart still sleeps. The chains hold.
+
+//You have found your purpose.//
+		</tw-passagedata>
+		<tw-passagedata pid="7" name="Flee and Reveal" tags="chapter1 ending">
+You run.
+
+The city tries to stop you — the walls shift, the passages twist, the light dims — but your desperation is stronger than its geometry. You reach the entrance and seal it with every piece of knowledge the visions gave you, with blood and words in languages that haven't been spoken in a thousand years.
+
+The seal holds.
+
+You emerge into the sunlight and tell no one. Who would believe you? Instead, you spend your life writing warnings disguised as fiction, marking maps that will never be trusted, trying to ensure that if the seal ever breaks, someone will know what to do.
+
+It's not victory. But it's something. A borrowed time. A hope.
+
+The Heart still sleeps. The chains still hold.
+
+//But for how long?//
+		</tw-passagedata>
+		<tw-passagedata pid="8" name="Return to Entrance" tags="chapter1 choice">
+Fear wins. You retreat through the temples, through the plaza, back to the entrance passage you descended through three days ago.
+
+The city doesn't stop you. It doesn't need to. The visions you glimpsed are enough. Even now, climbing toward daylight, you carry the knowledge: there is something beneath the world, patient and hungry, and the only thing keeping it asleep is an ancient magic that is slowly, inevitably, failing.
+
+You seal the entrance imperfectly — good enough to slow pursuers, not good enough to truly hold.
+
+<<set $sanity -= 1>>
+<<set $truths_learned += 1>>
+
+<<link "Return to the surface" "The Surface">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="9" name="The Surface" tags="chapter1 ending">
+The sun blinds you. For the first time in days, you remember hunger.
+
+You tell your story to your companions, to the expedition leader, to anyone who will listen. Most don't believe you. Some do — too well. Word spreads to the Church, to scholars, to organizations whose existence you didn't know about.
+
+They're already looking for the city. They've always been looking for it.
+
+By revealing what you found, you've painted a target on a secret that was meant to stay buried.
+
+//The consequences have just begun.//
+		</tw-passagedata>
+		<tw-passagedata pid="10" name="The Way Back" tags="chapter1 choice">
+You turn away from the plaza. The light at the city's heart dims as you walk, or perhaps you're just moving into shadow. The warnings on the walls seem to sigh with relief.
+
+**DO NOT WAKE IT.** You won't. No one will. Not if you seal it properly.
+
+The journey back is the longest three days of your life. You place charges at the entrance, ancient stone mixed with modern explosives, and collapse the passage. Once. Twice. Three times, until there is no passageway, only solid rock.
+
+The city is buried again.
+
+<<set $sacrifices += 0>>
+<<set $truths_learned += 0>>
+
+[[Escape the mountain->Freedom Purchased]]
+		</tw-passagedata>
+		<tb-passagedata pid="11" name="Freedom Purchased" tags="chapter1 ending">
+You descend alone, carrying the weight of a secret you'll never tell.
+
+The Heart sleeps. The chains hold. And no one in the world knows how close they came to waking.
+
+You carry that knowledge like a scar. You live your ordinary life, but it will never be ordinary again. Every night, you wonder if you did the right thing — if some knowledge is truly too dangerous to share, or if hiding it makes you complicit in whatever comes next.
+
+//The choice was yours. Now you must live with it.//
+		</tw-passagedata>
+	</tw-storydata>
+</body>
+</html>

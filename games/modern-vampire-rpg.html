@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Modern Vampire RPG</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/twine2/2.7.4/twine2.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/sugarcube/2.36.1/sugarcube.min.js"></script>
+	<style>
+		body {
+			font-family: Georgia, serif;
+			line-height: 1.6;
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+			background: #1a0000;
+			color: #d4a0a0;
+		}
+		#passages {
+			background: #2d0000;
+			padding: 30px;
+			border-radius: 8px;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.7);
+		}
+		a.link-internal {
+			color: #a85050;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		a.link-internal:hover {
+			color: #d47070;
+		}
+		.stats {
+			margin: 15px 0;
+			padding: 10px;
+			background: #1a0000;
+			border-left: 3px solid #a85050;
+			font-size: 0.9em;
+		}
+	</style>
+</head>
+<body>
+<div id="passages"></div>
+
+<tw-storydata>
+	<tw-storydata ifid="8G5D4C2A-1E7G-7H3D-F6I5-4G9H2E7D3F5A" format="SugarCube" formatVersion="2.36.1" start="Start" tags="urban-fantasy vampire gothic">
+		<tw-passagedata pid="1" name="StoryInit" tags="script">
+/* Feeding */
+<<set $hunger to 3>>
+<<set $blood_reserves to 2>>
+
+/* Faction Politics */
+<<set $covenant_standing to 0>>
+<<set $order_standing to 0>>
+<<set $circle_standing to 0>>
+
+/* Blood Arts (abilities) */
+<<set $celerity_level to 0>>
+<<set $obfuscate_level to 0>>
+<<set $fortitude_level to 1>>
+
+/* Secrecy */
+<<set $exposure to 0>>
+<<set $hunters_aware to false>>
+
+/* Time */
+<<set $night to 1>>
+
+/* Hub tracking */
+<<set $visited_covenant to false>>
+<<set $visited_feeding to false>>
+<<set $visited_arts to false>>
+		</tw-passagedata>
+		<tw-passagedata pid="2" name="Start" tags="chapter1">
+The Embrace takes time. Three nights to learn the hunger, three weeks to understand the city is now a predator's map, three months to realize you'll never be safe in sunlight again.
+
+Six months in, and you're still learning the politics.
+
+The vampire society of Portland is divided. The Covenant claims this city for their rigid hierarchy and ancient laws. The Order sees themselves as protectors of both their kind and humanity. The Circle experiments with blood magic and doctrine no one else remembers. And somewhere in the margins are vampires like you — newly turned, starving, and trying not to attract the attention of hunters who have learned to recognize the signs.
+
+Tonight you stand in a parking garage under the Pearl District, thirsty beyond reason, and your sire — who turned you without permission and then abandoned you — is nowhere to be found.
+
+[[Find somewhere to feed->Hunger Threshold]]
+		</tw-passagedata>
+		<tw-passagedata pid="3" name="Hunger Threshold" tags="chapter1 hub">
+The hunger sits in your teeth like a second set. Your fingers are shaking. The blood reserves you carefully hoarded are gone — wasted on a fever dream three nights ago, and the Covenant's strict hunting laws mean you can't just take what you need.
+
+<div class="stats">Hunger: $hunger | Exposure: $exposure | Blood reserves: $blood_reserves | Night: $night</div>
+
+<<if $exposure gte 2>>
+You've noticed them — a van that's been watching the usual hunting grounds, cameras that shouldn't be there. Someone knows something.
+<</if>>
+
+What do you do?
+
+<<link "Contact the Covenant — follow their hunting rules" "Covenant Contact">>
+	<<set $visited_covenant to true>>
+<</link>>
+
+<<link "Stalk a drunk bar-goer — risky but fast" "Reckless Feeding">>
+	<<set $visited_feeding to true>>
+<</link>>
+
+<<link "Find the Circle's safe house — trade for a blood donation" "Circle Contact">>
+	<<set $visited_arts to true>>
+<</link>>
+
+<<link "Call your sire — demand an explanation" "Sire's Response">>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="4" name="Covenant Contact" tags="chapter1 faction">
+The Covenant's representative — a woman named Lucrezia who's been undead longer than Portland's been a city — takes your call with the patience of someone who fields these exact calls every night.
+
+"You're hungry," she says. "Of course you are. Newly turned, abandoned by your sire. Pathetic."
+
+She explains the rules. No killing. No exposure. Donors are arranged through the Covenant for a price — your servitude. Two nights a week, minimum.
+
+<<link "Accept the deal" "Covenant Outcome">>
+	<<set $covenant_standing += 2>>
+	<<set $hunger -= 1>>
+	<<set $blood_reserves += 1>>
+<</link>>
+
+<<link "Refuse and find another way" "Covenant Outcome">>
+	<<set $covenant_standing -= 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="5" name="Covenant Outcome" tags="chapter1 faction">
+<<if $covenant_standing gte 2>>
+A address arrives on your phone. A basement apartment. A girl who's been collared and willing. The Covenant's price for feeding is your loyalty, but it's also order. Structure. A world that makes sense.
+
+You drink, and for the first time since the Embrace, you feel almost human again.
+<<else>>
+Lucrezia laughs, low and ancient. "Then you'll learn the hard way," she says. "Good luck staying hidden."
+<</if>>
+
+<<link "Back to the night" "Night Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="6" name="Reckless Feeding" tags="chapter1 feeding">
+The bar is called Dirty Penny, and it's full of the kind of drunk humans who'll be blamed for their own disappearance. You pick a target — lean man, expensive watch, heading for the bathroom alone.
+
+<<if $exposure lt 2>>
+<<link "Feed fast and disappear" "Reckless Success">>
+	<<set $hunger -= 2>>
+	<<set $blood_reserves += 2>>
+	<<set $exposure += 1>>
+<</link>>
+<<else>>
+Your hands are shaking too much. The van you saw is outside. This is a trap.
+
+<<link "Stop yourself and flee" "Reckless Escape">>
+<</link>>
+<</if>>
+		</tw-passagedata>
+		<tw-passagedata pid="7" name="Reckless Success" tags="chapter1 feeding">
+The man wakes up tomorrow morning with an inexplicable wound and a vague memory of a kiss that tasted like copper. You're already gone, sated for the first time in weeks.
+
+The Covenant won't like this. But the hunger is quiet.
+
+<<set $exposure += 1>>
+
+<<link "Back to the night" "Night Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="8" name="Reckless Escape" tags="chapter1 feeding">
+Hunters. Real ones, not just paranoia. You move like the night itself and lose them three blocks away, but your heart doesn't stop racing.
+
+You're still hungry. Now you're also hunted.
+
+<<set $exposure += 2>>
+<<set $hunters_aware to true>>
+
+<<link "Back to the night" "Night Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="9" name="Circle Contact" tags="chapter1 faction">
+The Circle answers from a basement art gallery in Gresham — painters and musicians and theorists of blood, all of them ancient and strange. Their representative is a man named Xerith who smells like incense and tastes like something your hunger recognizes as wrong.
+
+"We can trade," he says. "Blood for blood. But we ask a price — teach us your hunger. Let us study what makes the newly turned so primal."
+
+It sounds like a ritual. It probably is.
+
+<<link "Agree to the experiment" "Circle Outcome">>
+	<<set $circle_standing += 3>>
+	<<set $hunger -= 1>>
+	<<set $blood_reserves += 2>>
+	<<set $obfuscate_level += 1>>
+<</link>>
+
+<<link "Refuse — that's too intimate" "Circle Outcome">>
+	<<set $circle_standing -= 1>>
+<</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="10" name="Circle Outcome" tags="chapter1 faction">
+<<if $circle_standing gte 3>>
+The ritual is strange but not painful. Xerith draws blood from his wrist and feeds you while you're bound to a chair, and your hunger transforms into something else — knowledge, power, the first threads of a Blood Art forming in your mind.
+
+When it's over, you know three truths the Covenant would kill you for learning.
+<<else>>
+Xerith smiles, unbothered. "Circle's always open," he says. "When you're desperate enough."
+<</if>>
+
+<<link "Back to the night" "Night Reflection">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="11" name="Sire's Response" tags="chapter1 hook">
+Your sire doesn't answer.
+
+Neither does anyone else. The phone lines go dead. By dawn, you'll learn why: the Covenant found him trying to leave Portland, trying to abandon the domain he agreed to. They didn't take it well.
+
+You're alone. And the city is watching.
+
+<<set $night += 1>>
+
+//This is as far as the current build goes.//
+		</tw-passagedata>
+		<tw-passagedata pid="12" name="Night Reflection" tags="chapter1 reflecting">
+The night has changed you. Whether for better or worse depends on what choices you keep making.
+
+<<link "Sleep through the day" "Next Night">><</link>>
+		</tw-passagedata>
+		<tw-passagedata pid="13" name="Next Night" tags="chapter1 hook">
+Tomorrow night the consequences arrive. You have allies now — or enemies. You have hunger managed — or worse. The city still doesn't know your face.
+
+But it will.
+
+//This is as far as the current build goes.//
+		</tw-passagedata>
+	</tw-storydata>
+</body>
+</html>
