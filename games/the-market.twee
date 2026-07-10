@@ -1,0 +1,213 @@
+:: StoryData
+{
+	"ifid": "8F3C2E1A-4B7D-4A6E-9C1F-2D5E7A9B3C10",
+	"format": "SugarCube",
+	"formatVersion": "2.36.1",
+	"start": "Start"
+}
+
+:: StoryInit
+/* Economy */
+<<set $gold to 45>>
+<<set $debt to 200>>
+<<set $debtDueDay to 7>>
+<<set $stock_moonsilk to 3>>
+<<set $stock_sporewine to 5>>
+
+/* Time */
+<<set $day to 1>>
+
+/* Politics */
+<<set $reputation_nobles to 0>>
+<<set $reputation_guild to 0>>
+
+/* Crime */
+<<set $reputation_underworld to 0>>
+<<set $heat to 0>>
+
+/* Property & Logistics */
+<<set $warehouse_owned to false>>
+<<set $safehouse_owned to false>>
+
+/* Hub tracking (persistent world flags) */
+<<set $visited_ledger to false>>
+<<set $visited_guildhall to false>>
+<<set $visited_warehouse to false>>
+<<set $visited_underhollow to false>>
+<<set $rival_undercut to false>>
+
+:: Start [chapter1]
+The lift-cage groans to a stop, and Hollowreach opens beneath you: a cavern city strung with veins of glowfungus, its market terraces stacked six levels into the dark like the rungs of some vast, patient trap.
+
+You inherited a stall here. Stall Seventeen, Under-Row Three, wedged between a duergar locksmith and a drow woman who sells nothing anyone can identify. You also inherited the debt that came with it — two hundred gold owed to a lender whose name people say in a lower voice than the rest of their sentence.
+
+//Seven days.// That's what the lockbox note said. Seven days, or the lender's collectors stop being polite.
+
+You have $gold gold, a half-empty stockroom, and a city that has never once done a stranger any favors.
+
+[[Down into the Market Row->Market Row]]
+
+:: Market Row [chapter1 hub]
+Under-Row Three at midcycle: lanternfish bob in cages overhead, throwing pale blue light across the stalls. Merchants haggle in six languages. Somewhere above, a Guild bell tolls the hour.
+
+Gold: $gold | Debt: $debt (due day $debtDueDay) | Day: $day
+
+<<if $reputation_underworld gte 3>>
+A pair of Underhollow runners nod to you as they pass — you've become someone worth nodding to.
+<</if>>
+
+Where do you go?
+
+<<link "Work your stall — the Merchant's Ledger" "The Merchant's Ledger">><</link>>
+
+<<link "Answer the summons to the Guildhall" "The Guildhall Audience">><</link>>
+
+<<link "Walk the Warehouse District" "Warehouse District">><</link>>
+
+<<link "Meet your contact in the Underhollow" "The Underhollow Contact">><</link>>
+
+<<link "Call it a day" "Nightfall Ledger">><</link>>
+
+:: The Merchant's Ledger [chapter1 economic]
+Your stockroom smells of dried sporewine and the mineral tang of raw moonsilk. Business is business, whatever the cavern.
+
+<<set _moonsilk to $stock_moonsilk>>
+<<set _sporewine to $stock_sporewine>>
+You have _moonsilk moonsilk thread and _sporewine bottles of sporewine on hand.
+
+A pale-eyed buyer from the Sunless Concord is at your counter, counting coin.
+
+<<if $stock_moonsilk gt 0>>
+<<link "Sell a bundle of moonsilk (+18 gold)" "The Merchant's Ledger">>
+	<<set $gold += 18>>
+	<<set $stock_moonsilk -= 1>>
+	<<set $visited_ledger to true>>
+<</link>>
+<</if>>
+
+<<if $gold gte 10>>
+<<link "Buy a crate of sporewine for resale later (-10 gold)" "The Merchant's Ledger">>
+	<<set $gold -= 10>>
+	<<set $stock_sporewine += 1>>
+	<<set $visited_ledger to true>>
+<</link>>
+<</if>>
+
+<<link "Enough trading for now" "Market Row">>
+	<<set $visited_ledger to true>>
+<</link>>
+
+:: The Guildhall Audience [chapter1 politics]
+The Merchant's Guildhall is carved limestone and old money, and the clerk who summoned you has the bored patience of someone who has delivered this exact warning a hundred times.
+
+"Stall Seventeen owes back tithes," she says. "House Ythrel is offering to cover them — in exchange for exclusive buying rights on your moonsilk. The Guild would rather you refuse and pay us directly, on our usual terms."
+
+<<link "Accept House Ythrel's offer" "Guildhall Choice Result">>
+	<<set $reputation_nobles += 2>>
+	<<set $reputation_guild -= 1>>
+	<<set $gold += 20>>
+	<<set $visited_guildhall to true>>
+<</link>>
+
+<<link "Side with the Guild instead" "Guildhall Choice Result">>
+	<<set $reputation_guild += 2>>
+	<<set $reputation_nobles -= 1>>
+	<<set $visited_guildhall to true>>
+<</link>>
+
+<<link "Refuse both, and walk out" "Guildhall Choice Result">>
+	<<set $visited_guildhall to true>>
+<</link>>
+
+:: Guildhall Choice Result [chapter1 politics]
+<<if $reputation_nobles gt 0>>
+The clerk stamps a writ bearing House Ythrel's sigil. Word will travel — the noble houses notice who takes their coin.
+<<elseif $reputation_guild gt 0>>
+The clerk nods, almost approving. "The Guild remembers its own," she says.
+<<else>>
+The clerk's expression doesn't change, but she makes a note in her ledger. Neither side will forget you turned them down.
+<</if>>
+
+<<link "Back to Market Row" "Market Row">><</link>>
+
+:: Warehouse District [chapter1 property]
+Tier Four, where the ceilings vault high enough for cargo-beetles to pass unstooped. Rows of warehouses lease here by the tenday — storage, and the logistics to move goods without a hundred hands skimming from every crate.
+
+<<if $warehouse_owned>>
+Your warehouse, Bay Nine, sits quiet and yours. Crates of stock wait for buyers instead of cluttering your stall.
+
+<<link "Back to Market Row" "Market Row">><</link>>
+<<else>>
+A logistics broker taps a stylus against Bay Nine's lease board. "Thirty gold, tenday rate. Cuts your spoilage, lets you hold stock instead of dumping it at bad prices."
+
+<<if $gold gte 30>>
+<<link "Lease Bay Nine (-30 gold)" "Warehouse District">>
+	<<set $gold -= 30>>
+	<<set $warehouse_owned to true>>
+	<<set $visited_warehouse to true>>
+<</link>>
+<<else>>
+You don't have thirty gold to spare. Not today.
+<</if>>
+
+<<link "Not yet — back to Market Row" "Market Row">>
+	<<set $visited_warehouse to true>>
+<</link>>
+<</if>>
+
+:: The Underhollow Contact [chapter1 crime]
+Down past the last lanternfish cage, where the light gives out and the Guild's writ means nothing, a woman named Kessa waits in a doorway that isn't marked on any map.
+
+"Heard you've got a debt clock running," she says. "I've got a job. Quiet crate, wrong hands, right price. Won't ask what's in it if you don't."
+
+<<if $gold lt $debt>>
+<<link "Take the job" "Underhollow Choice Result">>
+	<<set $gold += 60>>
+	<<set $reputation_underworld += 2>>
+	<<set $heat += 1>>
+	<<set $visited_underhollow to true>>
+<</link>>
+<</if>>
+
+<<link "Turn it down" "Underhollow Choice Result">>
+	<<set $visited_underhollow to true>>
+<</link>>
+
+:: Underhollow Choice Result [chapter1 crime]
+<<if $reputation_underworld gt 0>>
+Kessa presses a heavy, unmarked crate into your hands and vanishes back into the dark. Sixty gold richer, and a little more visible to people who notice such things.
+<<else>>
+Kessa shrugs, unbothered. "Offer stands. Debts don't wait, though."
+<</if>>
+
+<<link "Back to Market Row" "Market Row">><</link>>
+
+:: Nightfall Ledger [chapter1]
+The glowfungus dims on its cycle, and Under-Row Three empties out. You count the day's take by the light of a single lantern.
+
+Gold: $gold | Debt: $debt | Days until due: <<print $debtDueDay - $day>>
+
+<<if $visited_ledger and !$rival_undercut>>
+	<<set $rival_undercut to true>>
+	<<if $stock_moonsilk lte 1>>
+A runner from a rival stall was seen buying up moonsilk supply while yours ran thin. Prices on Under-Row Three will bite tomorrow.
+	<</if>>
+<</if>>
+
+<<if $day gte $debtDueDay and $gold lt $debt>>
+The lockbox note wasn't a bluff. Somewhere above, the lender's collectors are already being told your name.
+<</if>>
+
+<<set $day += 1>>
+
+[[Sleep, and let Hollowreach turn without you->Day Two Horizon]]
+
+:: Day Two Horizon [chapter1 hook]
+/* HOOK: Day 2+ not yet built. Future work: deeper faction reactions to
+   $reputation_nobles / $reputation_guild / $reputation_underworld, a real
+   debt-collection consequence branch if $gold < $debt by $debtDueDay,
+   warehouse logistics chains, and a proper crime/heat escalation system.
+   This stub intentionally has no outgoing links — do not treat as a bug. */
+Hollowreach doesn't sleep so much as dim. Tomorrow the debt clock ticks again, the Guild and the noble houses will remember whatever you chose today, and Kessa's kind will remember whatever you didn't.
+
+//This is as far as the current build goes.//
