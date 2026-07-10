@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>The Market</title>
+	<title>The Market — Complete Edition</title>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
@@ -40,6 +40,13 @@
 			border-left: 3px solid #a39a5f;
 			font-size: 0.9em;
 		}
+		.warning {
+			margin: 15px 0;
+			padding: 10px;
+			background: #3a2a2a;
+			border-left: 3px solid #d47070;
+			font-size: 0.9em;
+		}
 	</style>
 </head>
 <body>
@@ -54,29 +61,51 @@
 <<set $debtDueDay to 7>>
 <<set $stock_moonsilk to 3>>
 <<set $stock_sporewine to 5>>
+<<set $coffers_militia to false>>
+<<set $funds_recovered to 0>>
 
 /* Time */
 <<set $day to 1>>
 
-/* Politics */
+/* Politics & Factions */
 <<set $reputation_nobles to 0>>
 <<set $reputation_guild to 0>>
-
-/* Crime */
 <<set $reputation_underworld to 0>>
+
+/* Crime & Heat */
 <<set $heat to 0>>
+<<set $wanted_by_hunters to false>>
+<<set $safehouse_accessed to false>>
 
 /* Property & Logistics */
 <<set $warehouse_owned to false>>
 <<set $safehouse_owned to false>>
+<<set $stall_upgraded to false>>
 
-/* Hub tracking (persistent world flags) */
+/* Rivals & Allies */
+<<set $rival_eliminated to false>>
+<<set $rival_allied to false>>
+<<set $rival_undercut to false>>
+<<set $lender_contact_made to false>>
+<<set $lender_name to "">>
+<<set $mercy_shown to false>>
+
+/* Consequences */
+<<set $guild_war_started to false>>
+<<set $debt_paid to false>>
+<<set $debt_payment_method to "">>
+<<set $ending_type to "">>
+
+/* Hub tracking */
 <<set $visited_ledger to false>>
 <<set $visited_guildhall to false>>
 <<set $visited_warehouse to false>>
 <<set $visited_underhollow to false>>
-<<set $rival_undercut to false>>
+<<set $visited_rival to false>>
+<<set $visited_militia to false>>
+<<set $final_choice_made to false>>
 		</tw-passagedata>
+
 		<tw-passagedata pid="2" name="Start" tags="chapter1">
 The lift-cage groans to a stop, and Hollowreach opens beneath you: a cavern city strung with veins of glowfungus, its market terraces stacked six levels into the dark like the rungs of some vast, patient trap.
 
@@ -86,168 +115,1166 @@ You inherited a stall here. Stall Seventeen, Under-Row Three, wedged between a d
 
 You have $gold gold, a half-empty stockroom, and a city that has never once done a stranger any favors.
 
-[[Down into the Market Row->Market Row]]
+The clock is running.
+
+[[Enter the Market Row->Market Row Day 1]]
 		</tw-passagedata>
-		<tw-passagedata pid="3" name="Market Row" tags="chapter1 hub">
+
+		<tw-passagedata pid="3" name="Market Row Day 1" tags="chapter1 hub day1">
 Under-Row Three at midcycle: lanternfish bob in cages overhead, throwing pale blue light across the stalls. Merchants haggle in six languages. Somewhere above, a Guild bell tolls the hour.
 
-<div class="stats">Gold: $gold | Debt: $debt (due day $debtDueDay) | Day: $day</div>
+<div class="stats">Gold: $gold | Debt: $debt (due day $debtDueDay) | Day: $day | Heat: $heat</div>
 
-<<if $reputation_underworld gte 3>>
-A pair of Underhollow runners nod to you as they pass — you've become someone worth nodding to.
-<</if>>
+Your stall is modest but functional. Three directions offer opportunity: the Guild offices upslope, the Warehouse District across the cavern, and down into the Underhollow where the Guild's writ means nothing.
 
-Where do you go?
+But first, you notice something: Stall Nineteen, directly across from you, is doing brisk business. The merchant there — sharp-eyed, well-supplied — is undercutting your prices on moonsilk by half. Your competitor has arrived.
 
-<<link "Work your stall — the Merchant's Ledger" "The Merchant's Ledger">><</link>>
+<<link "Work your stall and observe" "Ledger Day 1">>
+	<<set $visited_ledger to true>>
+<</link>>
 
-<<link "Answer the summons to the Guildhall" "The Guildhall Audience">><</link>>
+<<link "Confront the rival merchant directly" "Rival Confrontation">>
+	<<set $visited_rival to true>>
+<</link>>
 
-<<link "Walk the Warehouse District" "Warehouse District">><</link>>
+<<link "Seek out the Guild representative" "Guild Audience Day 1">>
+	<<set $visited_guildhall to true>>
+<</link>>
 
-<<link "Meet your contact in the Underhollow" "The Underhollow Contact">><</link>>
+<<link "Head to the Warehouse District" "Warehouse Day 1">>
+	<<set $visited_warehouse to true>>
+<</link>>
 
-<<link "Call it a day" "Nightfall Ledger">><</link>>
+<<link "Descend to the Underhollow" "Underhollow Contact Day 1">>
+	<<set $visited_underhollow to true>>
+<</link>>
+
+<<link "Head back to your lodgings early" "First Night Ledger">>
+	<<set $day to 2>>
+<</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="4" name="The Merchant's Ledger" tags="chapter1 economic">
-Your stockroom smells of dried sporewine and the mineral tang of raw moonsilk. Business is business, whatever the cavern.
+
+		<tw-passagedata pid="4" name="Ledger Day 1" tags="chapter1 economic">
+Your stockroom reeks of opportunity and desperation in equal measure. A pale-eyed buyer from the Sunless Concord is haggling over moonsilk prices. The rival across the way already undercut you — she's offering fifteen gold per bundle where you'd hoped for eighteen.
 
 <<set _moonsilk to $stock_moonsilk>>
 <<set _sporewine to $stock_sporewine>>
-You have <<print _moonsilk>> moonsilk thread and <<print _sporewine>> bottles of sporewine on hand.
-
-A pale-eyed buyer from the Sunless Concord is at your counter, counting coin.
+You have <<print _moonsilk>> bundles of moonsilk and <<print _sporewine>> bottles of sporewine in stock.
 
 <<if $stock_moonsilk gt 0>>
-<<link "Sell a bundle of moonsilk (+18 gold)" "The Merchant's Ledger">>
+<<link "Sell moonsilk at your price (+18 gold, stand firm)" "Ledger Choice">>
 	<<set $gold += 18>>
 	<<set $stock_moonsilk -= 1>>
-	<<set $visited_ledger to true>>
+<</link>>
+
+<<link "Undercut the rival's price (+15 gold, lose margin)" "Ledger Choice">>
+	<<set $gold += 15>>
+	<<set $stock_moonsilk -= 1>>
 <</link>>
 <</if>>
 
 <<if $gold gte 10>>
-<<link "Buy a crate of sporewine for resale later (-10 gold)" "The Merchant's Ledger">>
+<<link "Buy more sporewine for resale (-10 gold)" "Ledger Choice">>
 	<<set $gold -= 10>>
-	<<set $stock_sporewine += 1>>
-	<<set $visited_ledger to true>>
+	<<set $stock_sporewine += 2>>
 <</link>>
 <</if>>
 
-<<link "Enough trading for now" "Market Row">>
-	<<set $visited_ledger to true>>
+<<link "Close shop and go elsewhere" "Market Row Day 1">>
 <</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="5" name="The Guildhall Audience" tags="chapter1 politics">
-The Merchant's Guildhall is carved limestone and old money, and the clerk who summoned you has the bored patience of someone who has delivered this exact warning a hundred times.
 
-"Stall Seventeen owes back tithes," she says. "House Ythrel is offering to cover them — in exchange for exclusive buying rights on your moonsilk. The Guild would rather you refuse and pay us directly, on our usual terms."
+		<tw-passagedata pid="5" name="Ledger Choice" tags="chapter1 economic">
+You handle the transaction with the Sunless Concord buyer, who nods approval at your pricing. "You keep quality higher than your rival," they say, gesturing across at Stall Nineteen. "She's pushing cheap stock. Market will eat that eventually."
 
-<<link "Accept House Ythrel's offer" "Guildhall Choice Result">>
+But eventually isn't today. And today is what matters.
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="6" name="Rival Confrontation" tags="chapter1 rival">
+The merchant at Stall Nineteen is younger than you expected, with scarred knuckles and the posture of someone who's fought for every inch. Her name is Thess.
+
+"Heard you were the stall's new owner," she says, not bothering to look up from her inventory. "Welcome to the grind. Your predecessor was softer. I've been preparing."
+
+She's not lying. Her setup is professional, her stock is fresh, and she clearly has backing — money behind her that you don't have. This isn't a desperate merchant like you. This is someone who came to Hollowreach to take what they want.
+
+<<link "Threaten her directly (dangerous)" "Rival Threat">>
+	<<set $heat += 1>>
+<</link>>
+
+<<link "Propose a truce or collaboration" "Rival Truce">>
+<</link>>
+
+<<link "Gather information about her backing" "Rival Intel">>
+<</link>>
+
+<<link "Walk away for now" "Market Row Day 1">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="7" name="Rival Threat" tags="chapter1 rival danger">
+"Stall Seventeen," you say quietly, "has stood longer than whatever backing you've got. I suggest you remember that when you're counting your profits."
+
+She laughs — actually laughs. "Bold. I'll give you that. But threatening me just means I'll undercut you twice as hard." She meets your eyes. "Your predecessor learned to share. You should too."
+
+The Guild watchers pretend not to notice the conversation, but they did. Word travels fast in Hollowreach.
+
+<<link "Back to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="8" name="Rival Truce" tags="chapter1 rival peace">
+"What if we're not fighting?" you say. "What if we're cooperating? Split territories, agree on price floors, protect each other from outside pressure."
+
+Thess sets down her work. "You're actually smart. Most people aren't. I like that." She extends a scarred hand. "I'm here because House Ythrel hired me to destabilize the market for their own buying advantage. But I'm not opposed to a deal."
+
+If you're allies with Thess, the Guild will see a united front instead of weakness.
+
+<<set $rival_allied to true>>
+
+<<link "Shake on it and formalize the partnership" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="9" name="Rival Intel" tags="chapter1 rival knowledge">
+"Who sent you?" you ask. "And what's the play?"
+
+Thess leans against her counter. "House Ythrel. They're tired of the independent merchants setting prices — wants the market fragmented so they can buy low and sell high elsewhere. I'm the wedge. But I'll be honest: you're not my real target. The Sunless Concord is. They're the ones moving volume."
+
+She's giving you information. That means she's either confident you can't hurt her, or she's testing whether you're worth working with instead of against.
+
+<<set $visited_rival to true>>
+
+<<link "Back to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="10" name="Guild Audience Day 1" tags="chapter1 politics">
+The Merchant's Guildhall is carved limestone and old money. The clerk who receives you has the bored patience of someone who's delivered this exact pitch a hundred times.
+
+"Stall Seventeen," she says, before you even speak. "Two hundred gold debt. Due in six days. The Guild has three proposals for you."
+
+She slides three papers across the desk:
+
+**Option One:** House Ythrel covers your debt in exchange for exclusive buying rights on your moonsilk for one year. The nobles always pay their debts.
+
+**Option Two:** Guild subsidy — twenty gold advance against future tithes. You remain independent but owe the Guild fifteen percent of profits for a tenday.
+
+**Option Three:** Ignore this and figure it out yourself. The Guild won't stop you. We just won't help either.
+
+<<link "Accept House Ythrel's offer" "Guild Ythrel Deal">>
 	<<set $reputation_nobles += 2>>
 	<<set $reputation_guild -= 1>>
 	<<set $gold += 20>>
-	<<set $visited_guildhall to true>>
+	<<set $debt to 180>>
 <</link>>
 
-<<link "Side with the Guild instead" "Guildhall Choice Result">>
+<<link "Take the Guild subsidy instead" "Guild Subsidy Deal">>
 	<<set $reputation_guild += 2>>
+	<<set $gold += 20>>
 	<<set $reputation_nobles -= 1>>
-	<<set $visited_guildhall to true>>
 <</link>>
 
-<<link "Refuse both, and walk out" "Guildhall Choice Result">>
-	<<set $visited_guildhall to true>>
+<<link "Refuse all three and leave" "Guild Refusal">>
 <</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="6" name="Guildhall Choice Result" tags="chapter1 politics">
-<<if $reputation_nobles gt 0>>
-The clerk stamps a writ bearing House Ythrel's sigil. Word will travel — the noble houses notice who takes their coin.
-<<elseif $reputation_guild gt 0>>
-The clerk nods, almost approving. "The Guild remembers its own," she says.
-<<else>>
-The clerk's expression doesn't change, but she makes a note in her ledger. Neither side will forget you turned them down.
-<</if>>
 
-<<link "Back to Market Row" "Market Row">><</link>>
+		<tw-passagedata pid="11" name="Guild Ythrel Deal" tags="chapter1 politics consequence">
+The clerk nods. "House Ythrel will send their agent by evening. Expect exclusivity contracts and binding terms."
+
+Walking out, you realize what you've done: sold your future for present safety. But the debt is lighter now, and the nobles pay their debts. Other merchants watch you leave the Guildhall with new respect — or new envy.
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="7" name="Warehouse District" tags="chapter1 property">
-Tier Four, where the ceilings vault high enough for cargo-beetles to pass unstooped. Rows of warehouses lease here by the tenday — storage, and the logistics to move goods without a hundred hands skimming from every crate.
 
-<<if $warehouse_owned>>
-Your warehouse, Bay Nine, sits quiet and yours. Crates of stock wait for buyers instead of cluttering your stall.
+		<tw-passagedata pid="12" name="Guild Subsidy Deal" tags="chapter1 politics consequence">
+"Wise," the clerk says. "Independence is expensive, but you won't be anyone's puppet. The subsidy posts to your account this evening."
 
-<<link "Back to Market Row" "Market Row">><</link>>
-<<else>>
+The Guild respects merchants who can pay their own way. Of course, fifteen percent of profits is steep, but at least you're still your own master.
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="13" name="Guild Refusal" tags="chapter1 politics consequence">
+The clerk's expression doesn't change, but you see her make a note. "Understood. The Guild will not interfere in your debt collection, then."
+
+That means if the lender sends collectors, the Guild won't stop them. You're on your own.
+
+<<set $reputation_guild -= 1>>
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="14" name="Warehouse Day 1" tags="chapter1 property">
+Tier Four of Hollowreach: the ceilings vault high enough for cargo-beetles to pass unstooped. Rows of warehouses lease here by the tenday — storage, and the logistics to move goods without a hundred hands skimming from every crate.
+
 A logistics broker taps a stylus against Bay Nine's lease board. "Thirty gold, tenday rate. Cuts your spoilage, lets you hold stock instead of dumping it at bad prices."
 
+The real play here isn't just storage — it's leverage. If you own a warehouse, you control the supply chain. The Warehouse District is neutral ground, but House Ythrel runs it.
+
 <<if $gold gte 30>>
-<<link "Lease Bay Nine (-30 gold)" "Warehouse District">>
+<<link "Lease Bay Nine (-30 gold)" "Warehouse Leased">>
 	<<set $gold -= 30>>
 	<<set $warehouse_owned to true>>
-	<<set $visited_warehouse to true>>
 <</link>>
-<<else>>
-You don't have thirty gold to spare. Not today.
 <</if>>
 
-<<link "Not yet — back to Market Row" "Market Row">>
-	<<set $visited_warehouse to true>>
+<<link "Look for cheaper alternatives" "Warehouse Alternative">>
 <</link>>
-<</if>>
+
+<<link "Decline and leave" "Market Row Day 1">>
+<</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="8" name="The Underhollow Contact" tags="chapter1 crime">
-Down past the last lanternfish cage, where the light gives out and the Guild's writ means nothing, a woman named Kessa waits in a doorway that isn't marked on any map.
 
-"Heard you've got a debt clock running," she says. "I've got a job. Quiet crate, wrong hands, right price. Won't ask what's in it if you don't."
+		<tw-passagedata pid="15" name="Warehouse Leased" tags="chapter1 property consequence">
+Bay Nine becomes yours for the tenday. Your stock can breathe, your prices can rise, and you've taken the first step toward real logistics control. The broker hands you a key stamped with the Ythrel house sigil.
 
-<<if $gold lt $debt>>
-<<link "Take the job" "Underhollow Choice Result">>
-	<<set $gold += 60>>
+"Welcome to the business," she says.
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="16" name="Warehouse Alternative" tags="chapter1 property">
+The broker shrugs. "There's a back-market storage in the Underhollow — cheaper, unregistered, definitely illegal. Thirty percent less than Guild rates. But it comes with the Underhollow's risks."
+
+She leans in. "Your predecessor used it. That's actually how he ended up with so much debt — stored goods got seized in a raid."
+
+Maybe there's a reason Bay Nine is the expensive option.
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="17" name="Underhollow Contact Day 1" tags="chapter1 crime">
+Down past the last lanternfish cage, where the light gives out and the Guild's writ means nothing. The Underhollow is a second city carved into the margins: no laws, no rules, and money moves in directions the Guild pretends not to see.
+
+A woman named Kessa waits in a doorway that isn't marked on any map. She's older than the market, with eyes that have seen empires fold.
+
+"Debt clock running," she says. It's not a question. "I've got work if you want it."
+
+<<link "Ask what kind of work" "Underhollow Details">>
+<</link>>
+
+<<link "Ask about her backing and reputation" "Underhollow Intel">>
+<</link>>
+
+<<link "Decline and leave" "Market Row Day 1">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="18" name="Underhollow Details" tags="chapter1 crime">
+"Quiet crate," Kessa says. "Wrong hands, right price. A merchant from the Sunless Concord paid in advance for something to go from one side of Hollowreach to the other. They don't want the Guild knowing. We need someone clean — someone without heat — to move it."
+
+She sets a purse on the table. Sixty gold. "If you deliver and keep your mouth shut, the money's yours and we remember you when you need favors."
+
+<<link "Ask what's in the crate" "Underhollow Curiosity">>
+<</link>>
+
+<<link "Take the job without asking" "Underhollow Job Accept">>
 	<<set $reputation_underworld += 2>>
 	<<set $heat += 1>>
-	<<set $visited_underhollow to true>>
+	<<set $gold += 60>>
 <</link>>
-<</if>>
 
-<<link "Turn it down" "Underhollow Choice Result">>
-	<<set $visited_underhollow to true>>
+<<link "Refuse and leave" "Market Row Day 1">>
 <</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="9" name="Underhollow Choice Result" tags="chapter1 crime">
-<<if $reputation_underworld gt 0>>
-Kessa presses a heavy, unmarked crate into your hands and vanishes back into the dark. Sixty gold richer, and a little more visible to people who notice such things.
+
+		<tw-passagedata pid="19" name="Underhollow Curiosity" tags="chapter1 crime">
+Kessa's expression doesn't change. "I'll tell you what you need to know: it's not weapons, it's not people, it's not going to hurt anyone you care about. Beyond that, plausible deniability keeps you alive longer. Trust me on that."
+
+She's right. The less you know, the safer you are.
+
+<<link "Back to choosing" "Underhollow Details">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="20" name="Underhollow Job Accept" tags="chapter1 crime consequence">
+You take the purse. The weight of it settles in your pocket like a secret.
+
+"Good," Kessa says. "The crate's ready when you are. But understand: once you're marked as Underhollow labor, the respectable merchants will be careful around you. Heat doesn't just come from the Guild."
+
+<<link "Return to Market Row" "Market Row Day 1">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="21" name="Underhollow Intel" tags="chapter1 crime">
+"I run half of what moves in the dark under Hollowreach," Kessa says. "The collectors, the moved goods, the people who need to disappear. I've been doing this for twenty years. Your predecessor borrowed from me once. He paid back on time. That's why I don't send hunters for him."
+
+She's signaling: pay Underhollow debts and they forget about you. Ignore them and they're patient but relentless.
+
+<<link "Back to choosing" "Underhollow Details">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="22" name="First Night Ledger" tags="chapter1 reflection day1end">
+Your lodgings are sparse: a room over a merchant house, rented week-to-week, no questions asked. You count the day's take and the weight of what you learned.
+
+Rivals here are vicious. Factions are waiting. Debts are real.
+
+<div class="warning">Day 1 Passed. 6 days until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Heat: $heat</div>
+
+You've made choices. Allies are forming. Rivals are watching. And every option you didn't take is closing off.
+
+<<set $day to 2>>
+
+[[Sleep and face Day 2->Market Row Day 2]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="23" name="Market Row Day 2" tags="chapter2 hub day2">
+Day Two arrives with complications.
+
+Your stall is fine, but gossip has already spread: you've been seen with Guild officials, with the Warehouse District brokers, or with Underhollow contacts — depending on what you did yesterday. Merchants watch you differently now.
+
+More pressing: Thess's undercut has worked. The Sunless Concord buyer from yesterday hasn't returned. Without that steady income, you'll need to find new sources of gold, fast.
+
+<div class="stats">Gold: $gold | Debt: $debt (5 days remaining) | Day: $day | Heat: $heat</div>
+
+<<if $rival_allied>>
+Thess nods to you from across the way. Having an ally has already changed the market's dynamic — other merchants are less aggressive, the competition less fierce.
+<<elseif $rival_eliminated to false>>
+Stall Nineteen is still undercutting you. The war of margins continues.
+<</if>>
+
+<<if $heat gte 1>>
+<div class="warning">You've drawn heat. The Guildhunters are asking quiet questions about movement in the Underhollow.</div>
+<</if>>
+
+<<link "Work the stall for the full day" "Ledger Day 2">>
+	<<set $visited_ledger to true>>
+<</link>>
+
+<<link "Visit the Militia garrison upslope" "Militia First Contact">>
+	<<set $visited_militia to true>>
+<</link>>
+
+<<link "Seek out the actual debt lender" "Find Lender Day 2">>
+	<<set $lender_contact_made to true>>
+<</link>>
+
+<<link "Make the Underhollow smuggle run" "Underhollow Run Day 2">>
+	<<set $heat += 2>>
+<</link>>
+
+<<link "End the day" "Night Ledger Day 2">>
+	<<set $day to 3>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="24" name="Ledger Day 2" tags="chapter2 economic">
+The market is slower than yesterday. You manage two sales of sporewine at good prices, but moonsilk isn't moving. Prices are sagging as Thess continues her aggressive undercut.
+
+A customer whispers: "She's got House Ythrel backing. She can afford to lose money. You can't."
+
+<<if $warehouse_owned>>
+Your warehouse stock is moving well — the Sunless Concord buyer came to you directly, bypassing the stall entirely. Fresh goods, no spoilage. Thirty-five gold in margin.
+
+<<set $gold += 35>>
 <<else>>
-Kessa shrugs, unbothered. "Offer stands. Debts don't wait, though."
+Without the warehouse, your stock sits on the stall, aging, losing value. You make do with what the day offers.
+
+<<set $gold += 12>>
 <</if>>
 
-<<link "Back to Market Row" "Market Row">><</link>>
+<<link "Back to Market Row" "Market Row Day 2">><</link>>
 		</tw-passagedata>
-		<tw-passagedata pid="10" name="Nightfall Ledger" tags="chapter1">
-The glowfungus dims on its cycle, and Under-Row Three empties out. You count the day's take by the light of a single lantern.
 
-<div class="stats">Gold: $gold | Debt: $debt | Days until due: <<print Math.max(0, $debtDueDay - $day)>></div>
+		<tw-passagedata pid="25" name="Militia First Contact" tags="chapter2 politics">
+The Militia garrison sits on Tier Two, carved into the cave wall itself. It's not large — maybe twenty soldiers, a captain, and holding cells beneath. The captain is a weathered woman named Vess.
 
-<<if $visited_ledger and !$rival_undercut>>
-	<<set $rival_undercut to true>>
-	<<if $stock_moonsilk lte 1>>
-A runner from a rival stall was seen buying up moonsilk supply while yours ran thin. Prices on Under-Row Three will bite tomorrow.
-	<</if>>
+"Stall Seventeen," she says, not unfriendly. "Heard you're in debt. The Militia sometimes has work for merchants who can move goods quietly. Interested?"
+
+This is a different kind of power than the Guild or the Underhollow. The Militia enforces local order, handles disputes, and occasionally runs jobs that the Guild doesn't officially know about.
+
+<<link "Ask what kind of work" "Militia Details">>
+<</link>>
+
+<<link "Decline for now" "Market Row Day 2">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="26" name="Militia Details" tags="chapter2 politics">
+"We need someone to move a sealed crate through the Warehouse District without it reaching its listed destination. It's a test — we're watching which merchants can be bought, which can be pressured. You're new. That makes you interesting."
+
+She slides a contract across her desk. "Five hundred gold if you move the crate and keep silent. But if you talk, if the Guild finds out we're running independent operations, then we have a problem."
+
+This is leverage play. The Militia is testing where loyalties stand.
+
+<<link "Take the contract" "Militia Job Accept">>
+	<<set $gold += 500>>
+	<<set $reputation_militia += 2>>
+	<<set $heat += 2>>
+<</link>>
+
+<<link "Refuse and leave quietly" "Market Row Day 2">>
+	<<set $reputation_militia -= 1>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="27" name="Militia Job Accept" tags="chapter2 consequence">
+You've just committed a crime against the Guilds' interests. But five hundred gold is almost enough to settle your debt entirely. The weight of it changes things.
+
+<<set $final_choice_made to false>>
+
+<<link "Back to Market Row" "Market Row Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="28" name="Find Lender Day 2" tags="chapter2 knowledge">
+You're going to face the debt eventually. Might as well know who holds it.
+
+Following whispers through the market, you trace the debt to a man named Dusvar. He runs a counting house in the Warehouse District and deals in secured lending — which means he doesn't lose money, ever. His collectors are professional, permanent, and very good at their work.
+
+You find him at his desk, surrounded by ledgers.
+
+"Stall Seventeen," he says, without looking up. "Two hundred gold. Due in five days. You're going to try to negotiate, aren't you?"
+
+<<link "Offer to pay half now, half later" "Lender Negotiation">>
+<</link>>
+
+<<link "Ask for a two-week extension" "Lender Extension">>
+<</link>>
+
+<<link "Threaten him" "Lender Threat">>
+	<<set $heat += 1>>
+<</link>>
+
+<<link "Leave without speaking" "Market Row Day 2">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="29" name="Lender Negotiation" tags="chapter2 negotiation">
+Dusvar finally looks at you. "Half now means half later. Interest applies. You'd owe me two hundred twenty. You look like you have about forty-five gold."
+
+He's not wrong. He's also not being unreasonable — this is just how Dusvar does business. Debt only grows.
+
+"Here's what I can do: you bring me one hundred gold by day five, the rest by day seven. If you miss either deadline, my collectors arrive and take what they're owed in goods, property, or labor. Your choice which."
+
+It's as close to mercy as Dusvar gets.
+
+<<link "Accept the terms" "Market Row Day 2">>
+	<<set $debt to 220>>
+	<<set $debtDueDay to 7>>
+<</link>>
+
+<<link "Try something else" "Lender Negotiation">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="30" name="Lender Extension" tags="chapter2 negotiation">
+"No," Dusvar says flatly. "You had seven days when you borrowed. You still have seven days. I don't extend because merchants are nervous. I extend because they're profitable long-term. You're neither."
+
+He turns back to his ledgers. "Five days, Stall Seventeen. Bring gold or bring property. I'm not choosy."
+
+You're dismissed.
+
+<<link "Back to Market Row" "Market Row Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="31" name="Lender Threat" tags="chapter2 danger">
+Dusvar's collectors are in the door before you finish your sentence.
+
+They don't hit you. They don't need to. They just stand there, three of them, professional and patient. One of them smiles.
+
+"Remember," Dusvar says without looking up, "the debt's already growing. Threats make it grow faster."
+
+The collectors escort you out. You've just made the lender's personal attention — which is worse than anonymity.
+
+<<link "Back to Market Row (shaken)" "Market Row Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="32" name="Underhollow Run Day 2" tags="chapter2 crime">
+Kessa has the crate ready. It's sealed, unmarked, about waist-high, and weighs less than it should. Whatever's inside, it's not cargo.
+
+"Destination is the Deepmarket on Tier Six," Kessa says. "You'll be met. Hand off the crate, collect payment, leave. Two hours round trip if you move fast."
+
+You take the crate. Immediately, you feel the weight of secrecy settle on you like dust.
+
+<<if $heat gte 2>>
+<<link "Run into Militia checkpoint (risky)" "Checkpoint Encounter">>
+<</link>>
+<<else>>
+<<link "Make the delivery safely" "Underhollow Delivery Safe">>
+	<<set $gold += 30>>
+	<<set $reputation_underworld += 1>>
+<</link>>
+<</if>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="33" name="Checkpoint Encounter" tags="chapter2 danger">
+A Militia patrol stops you three passages in. They're looking for exactly this — contraband moving between factions.
+
+"Open the crate," the sergeant says.
+
+Your heart stops. If you open it, you expose what's inside. If you run, you're marked forever. If you fight, you die.
+
+<<link "Refuse and run (gamble on speed)" "Checkpoint Escape">>
+	<<set $heat += 3>>
+<</link>>
+
+<<link "Open the crate (accept the consequence)" "Checkpoint Betrayal">>
+	<<set $heat -= 2>>
+	<<set $reputation_militia -= 1>>
+<</link>>
+
+<<link "Bribe the sergeant" "Checkpoint Bribe">>
+	<<set $gold -= 20>>
+	<<set $heat to 0>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="34" name="Checkpoint Escape" tags="chapter2 danger consequence">
+You run. The sergeant doesn't shoot — shooting draws attention from higher up — but his warnings echo behind you. You lose the Militia, lose the crate, and lose the delivery fee.
+
+But you're alive. You're also now hunted.
+
+<<set $wanted_by_hunters to true>>
+
+<<link "Back to Market Row" "Market Row Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="35" name="Checkpoint Betrayal" tags="chapter2 danger consequence">
+You open the crate. Inside: documents. Maps, ledgers, correspondence between the Sunless Concord and the Underhollow. Political intelligence.
+
+The sergeant reads the first page and swears. "This is above my pay," he mutters. He lets you go, but he's taking the crate. Someone higher up just got very interested in you.
+
+<<link "Return to Kessa with bad news" "Night Ledger Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="36" name="Checkpoint Bribe" tags="chapter2 politics">
+Twenty gold for silence is cheaper than paperwork. The sergeant takes it with a nod, and you continue your delivery unmolested.
+
+The Militia doesn't forget a bribe — but it does mean they understand you're open to cooperation.
+
+<<set $reputation_militia += 1>>
+
+<<link "Complete the delivery" "Underhollow Delivery Safe">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="37" name="Underhollow Delivery Safe" tags="chapter2 crime success">
+The Deepmarket delivery goes without incident. A cloaked figure meets you, verifies the seal, and hands you a purse. Sixty gold.
+
+You've done Underhollow work and survived. That reputation will matter.
+
+<<link "Back to your lodgings" "Night Ledger Day 2">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="38" name="Night Ledger Day 2" tags="chapter2 reflection">
+Two days down. Five remain.
+
+Your options are crystallizing: legitimate merchant profit is too slow. Faction allegiance pays faster but costs loyalty. Crime pays fastest but costs safety. Every choice narrows what comes next.
+
+<div class="warning">Day 2 Passed. 5 days until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Militia: $reputation_militia | Heat: $heat</div>
+
+<<set $day to 3>>
+
+[[Rest and await Day 3->Market Row Day 3]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="39" name="Market Row Day 3" tags="chapter3 hub day3">
+Day Three brings crisis.
+
+The Guild has declared a formal price war against independent merchants selling to the Sunless Concord. Simultaneously, House Ythrel is moving to consolidate Warehouse District control. And most concerning: collectors have been seen in Under-Row Three, asking quiet questions about Stall Seventeen.
+
+The debt enforcement is beginning.
+
+<div class="stats">Gold: $gold | Debt: $debt (4 days remaining) | Day: $day | Heat: $heat</div>
+
+<<if $gold gte $debt>>
+<div class="warning">You have enough gold to pay your debt immediately.</div>
+
+<<link "Pay Dusvar and be done with this" "Debt Paid Ending">>
+	<<set $debt_paid to true>>
+	<<set $debt_payment_method to "straight_gold">>
+<</link>>
 <</if>>
 
-<<if $day gte $debtDueDay and $gold lt $debt>>
-The lockbox note wasn't a bluff. Somewhere above, the lender's collectors are already being told your name.
+<<link "Work the stall under pressure" "Ledger Day 3">>
+<</link>>
+
+<<link "Meet the collectors directly" "Collectors Meeting">>
+<</link>>
+
+<<link "Flee to the Underhollow and hide" "Underhollow Sanctuary Day 3">>
+	<<set $safehouse_accessed to true>>
+<</link>>
+
+<<link "Seek Guild protection" "Guild Protection Day 3">>
+<</link>>
+
+<<link "End the day" "Night Ledger Day 3">>
+	<<set $day to 4>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="40" name="Ledger Day 3" tags="chapter3 economic">
+The market is tense. Prices are volatile. Your competitor Thess is making runs to the Warehouse District herself, directly managing logistics. Either she's desperate or she's building something larger.
+
+You manage to move sporewine at premium prices — merchants are stockpiling before the market destabilizes further.
+
+<<set $gold += 28>>
+
+<<link "Back to Market Row" "Market Row Day 3">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="41" name="Collectors Meeting" tags="chapter3 confrontation">
+The collectors find you before you find them. Three of them, professional and calm. Their leader — a scarred woman named Ilesh — sits across from you in your stall.
+
+"Dusvar sent us to check on progress," she says. "You've got about forty gold. You need one hundred by tomorrow to stay on schedule, two hundred by day seven if you want to avoid asset seizure."
+
+She lays out the hard truth. "We can wait. We're patient. But Dusvar doesn't like uncertainty. Make him a believer that you can pay, and we disappear. Convince him you can't, and we start taking inventory."
+
+<<link "Promise you can pay" "Collectors Promise">>
+<</link>>
+
+<<link "Negotiate a partial payment" "Collectors Negotiation">>
+<</link>>
+
+<<link "Refuse to be pressured" "Collectors Defiance">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="42" name="Collectors Promise" tags="chapter3 negotiation">
+"I'll have one hundred by tomorrow," you say, knowing it's probably a lie but needing them to believe. "The Warehouse profit margins are accelerating."
+
+Ilesh nods. "Good. Dusvar appreciates optimism. Prove him right and everyone stays happy."
+
+She stands to leave. "If you're lying, we'll know by tomorrow night. Then we collect in goods."
+
+The pressure just escalated significantly.
+
+<<link "Back to Market Row" "Market Row Day 3">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="43" name="Collectors Negotiation" tags="chapter3 negotiation">
+"Thirty gold now," you offer, digging into your reserves. "Seventy more by day six, rest by day seven. That's ninety percent of the debt with interest accounted for."
+
+Ilesh considers it. "Thirty gold buys you goodwill. Keep that deal and nobody disappears. Break it and we take everything else."
+
+You hand over the coin. Your reserves just dropped significantly, but you've bought time.
+
+<<set $gold -= 30>>
+
+<<link "Back to Market Row" "Market Row Day 3">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="44" name="Collectors Defiance" tags="chapter3 danger">
+"I don't negotiate with hired muscle," you say. "I paid Dusvar for a service. When I'm ready to settle, I'll settle."
+
+Ilesh's expression doesn't change, but you feel the temperature in the stall drop. "Bold choice. Dusvar likes people who don't fold easy. He also likes people who pay. You're about to find out which matters more."
+
+She leaves, but not before placing a seal on your warehouse lease. "That's under temporary confiscation pending debt resolution. Give us one hundred gold by tomorrow and the seal comes off. Miss that and we start selling your stock for recovery."
+
+<<set $warehouse_owned to false>>
+
+<<link "Back to Market Row (escalated)" "Market Row Day 3">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="45" name="Underhollow Sanctuary Day 3" tags="chapter3 crime">
+Kessa's safe house is deep, carved into stone that never sees Guild light. It's sparse but functional — a bed, a table, supplies.
+
+"You're running," she says. It's not a question. "That means you're marked by someone. The Guild? The lender? The Militia?"
+
+She hands you a clay cup of something that tastes like mushrooms and old stone. "You hide here, you're officially Underhollow property. That's protection and prison in equal measure. What's it worth to you?"
+
+<<link "Accept sanctuary (debt becomes complicated)" "Sanctuary Accepted">>
+	<<set $reputation_underworld += 2>>
+	<<set $safehouse_owned to true>>
+<</link>>
+
+<<link "Decline and face the world" "Market Row Day 3">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="46" name="Sanctuary Accepted" tags="chapter3 crime consequence">
+You're safe in the Underhollow. But safe also means indebted to Kessa and the network. The lender's collectors can't touch you here, but they can seize everything you own on the surface.
+
+Dusvar will assume you've abandoned the debt. The Militia will think you've fled. The Guild will forget you exist.
+
+You're alive. But you're also now trapped beneath Hollowreach.
+
+<<link "Rest and plan" "Underhollow Day 3 Rest">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="47" name="Underhollow Day 3 Rest" tags="chapter3 reflection">
+Three days down. Four remain.
+
+From the depths, you can still hear the city above — the ring of the bell marking cycles, the sound of merchants and watchers and collectors moving through market rows you might never walk again.
+
+<<set $day to 4>>
+
+[[Wait out the week->Market Row Day 4]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="48" name="Guild Protection Day 3" tags="chapter3 politics">
+The Guild clerk who processed your original tithe offers protection in exchange for full allegiance: you become a Guild operative, your stall becomes Guild property, and all your profits flow through their ledgers. It's indentured servitude dressed up as security.
+
+"You get to stay in business," the clerk says. "The Guild handles your debt to Dusvar — they have arrangements. You work for us for three years, seven days a week, no questions."
+
+It's a cage, but a gold-plated one.
+
+<<link "Accept Guild servitude" "Guild Servitude Ending">>
+	<<set $debt_paid to true>>
+	<<set $debt_payment_method to "guild_ownership">>
+<</link>>
+
+<<link "Refuse and face this alone" "Market Row Day 3">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="49" name="Night Ledger Day 3" tags="chapter3 reflection">
+Three days gone. Four remain, and you're running out of options.
+
+If you don't have the gold, you'll have to make the hard choice: flee, surrender, or find a way to earn faster than seems possible.
+
+<div class="warning">Day 3 Passed. 4 days until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Heat: $heat</div>
+
+<<set $day to 4>>
+
+[[Face Day 4->Market Row Day 4]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="50" name="Market Row Day 4" tags="chapter4 hub day4 midpoint">
+Day Four is the turning point.
+
+The market has solidified into factions. House Ythrel controls the Warehouse through their agents. The Guild is consolidating smaller merchants into contracts or bankruptcy. The Underhollow is growing, pulling desperate traders down into the dark. And you stand in the middle with four days left.
+
+This is the day you choose what Hollowreach becomes to you: servant, corpse, or something else entirely.
+
+<div class="stats">Gold: $gold | Debt: $debt (3 days remaining) | Day: $day | Heat: $heat</div>
+
+<<link "Make one final aggressive profit run" "Day 4 Aggressive">>
+<</link>>
+
+<<link "Consolidate allies and prepare for market warfare" "Day 4 Alliance">>
+<</link>>
+
+<<link "Undercut the entire market and crash prices" "Day 4 Scorched Earth">>
+<</link>>
+
+<<link "Approach House Ythrel for a larger deal" "Day 4 Ythrel Gamble">>
+<</link>>
+
+<<link "End the day quietly" "Night Ledger Day 4">>
+	<<set $day to 5>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="51" name="Day 4 Aggressive" tags="chapter4 economic">
+You pull every contact, cash every favor, and move stock you haven't sold yet at prices that hurt your margins but accelerate cash flow.
+
+The Sunless Concord buyer returns — they respect merchants who work the market hard. You move three batches of sporewine at premium prices.
+
+<<set $gold += 52>>
+
+But you've also exhausted your stock and used up goodwill. Tomorrow will be harder.
+
+<<link "Back to Market Row" "Market Row Day 4">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="52" name="Day 4 Alliance" tags="chapter4 political">
+You meet with Thess and propose something larger: consolidate all independent merchants under a single price structure, collectively negotiate with House Ythrel and the Guild, and use volume to force better terms.
+
+Thess is interested. "That could work. The Guild's been getting too aggressive. Ythrel is squeezing everyone. But..." She leans back. "You'd need ten merchants committed. That's hard to organize when everyone's drowning."
+
+<<link "Try to organize the coalition" "Coalition Building">>
+<</link>>
+
+<<link "Abandon the idea and go solo" "Market Row Day 4">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="53" name="Coalition Building" tags="chapter4 political consequence">
+You spend the day talking to other independent merchants. Some are interested. Most are scared. By nightfall, you have commitments from five, firm maybes from three more.
+
+It's not ten, but it's a start. Tomorrow, you could formalize the coalition or watch it fall apart before it launches.
+
+<<link "Back to rest" "Night Ledger Day 4">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="54" name="Day 4 Ythrel Gamble" tags="chapter4 political">
+You send a message to House Ythrel's agent: you'll move their products through the independent merchant network in exchange for clearing your debt and a percentage of profits.
+
+It's a bold offer. It's also basically selling out everything you've built.
+
+The answer comes back within the hour: Ythrel will clear your debt if you agree to exclusive distribution rights for their goods through Stall Seventeen for two years.
+
+You're being offered salvation for your freedom.
+
+<<link "Accept the Ythrel deal" "Ythrel Deal Acceptance">>
+	<<set $debt_paid to true>>
+	<<set $debt_payment_method to "ythrel_contract">>
+<</link>>
+
+<<link "Refuse and handle this your own way" "Market Row Day 4">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="55" name="Ythrel Deal Acceptance" tags="chapter4 ending branch">
+House Ythrel pays Dusvar directly. Your debt evaporates. You become their merchant on paper while maintaining surface independence.
+
+It's not victory, but it's survival. And in Hollowreach, survival is a kind of victory.
+
+<<link "Close Day 4" "Night Ledger Day 4">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="56" name="Day 4 Scorched Earth" tags="chapter4 dangerous">
+You slash all your prices by half, dump stock, and undercut everyone simultaneously. It's economically suicidal, but it's also a message: you can't be out-competed.
+
+The market panics. Prices crash across the board. House Ythrel's monopoly on pricing breaks. The Guild scrambles to maintain order.
+
+And you're left with almost no stock and even less profit.
+
+<<link "Back to Market Row" "Market Row Day 4">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="57" name="Night Ledger Day 4" tags="chapter4 reflection midpoint">
+Three days down. Three remain.
+
+You've made your big move. Tomorrow, consequences arrive in force.
+
+<div class="warning">Day 4 Passed. 3 days until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Heat: $heat</div>
+
+<<set $day to 5>>
+
+[[Steel yourself for Day 5->Market Row Day 5]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="58" name="Market Row Day 5" tags="chapter5 hub day5">
+Day Five. The market is on fire.
+
+Your scorched earth pricing crashed the entire economy. Or your coalition is holding strong but drawing Guild aggression. Or House Ythrel is consolidating power while you scramble.
+
+And beneath it all, collectors still move through the rows. Dusvar doesn't care about market warfare. He cares about coin.
+
+<div class="stats">Gold: $gold | Debt: $debt (2 days remaining) | Day: $day | Heat: $heat</div>
+
+<<if $gold gte $debt>>
+<<link "Pay the debt now and be done" "Debt Paid Ending">>
+	<<set $debt_paid to true>>
+<</link>>
 <</if>>
 
-<<set $day += 1>>
+<<link "Work one last profitable cycle" "Ledger Day 5">>
+<</link>>
 
-[[Sleep, and let Hollowreach turn without you->Day Two Horizon]]
-		</tw-passagedata>
-		<tw-passagedata pid="11" name="Day Two Horizon" tags="chapter1 hook">
-Hollowreach doesn't sleep so much as dim. Tomorrow the debt clock ticks again, the Guild and the noble houses will remember whatever you chose today, and Kessa's kind will remember whatever you didn't.
+<<link "Make a desperate move" "Desperate Move Day 5">>
+<</link>>
 
-//This is as far as the current build goes.//
+<<link "Turn evidence over to the Guild and make peace" "Guild Betrayal Peace">>
+<</link>>
+
+<<link "End the day" "Night Ledger Day 5">>
+	<<set $day to 6>>
+<</link>>
 		</tw-passagedata>
+
+		<tw-passagedata pid="59" name="Ledger Day 5" tags="chapter5 economic">
+The market is stabilizing or collapsing depending on what you did before.
+
+<<if $reputation_nobles gte 2>>
+House Ythrel is still buying, still paying well. You move stock at solid margins.
+
+<<set $gold += 40>>
+<<elseif $reputation_guild gte 2>>
+The Guild is protecting margins for members. Business is steady and predictable.
+
+<<set $gold += 35>>
+<<else>>
+The independent market is fierce. You move stock at tiny margins, but volume keeps you alive.
+
+<<set $gold += 25>>
+<</if>>
+
+<<link "Back to Market Row" "Market Row Day 5">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="60" name="Desperate Move Day 5" tags="chapter5 danger">
+You're not going to have enough gold, so you're going to earn the rest through crime.
+
+You propose to Kessa: steal House Ythrel's warehouse shipment, sell it through Underhollow channels, and use the proceeds to pay Dusvar.
+
+It's a crime that would mark you permanently. But it might work.
+
+<<link "Attempt the warehouse theft" "Warehouse Heist">>
+	<<set $heat += 3>>
+<</link>>
+
+<<link "Reconsider this plan" "Market Row Day 5">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="61" name="Warehouse Heist" tags="chapter5 crime danger">
+The heist goes perfectly until it doesn't.
+
+You and Kessa's crew hit Bay Nine at midcycle. The crate is heavy, the security is light, and you're almost out when the Militia arrives.
+
+Kessa disappears into the dark. You're left holding the crate.
+
+<<link "Run with the crate" "Heist Escape">>
+	<<set $heat += 3>>
+<</link>>
+
+<<link "Drop the crate and flee" "Heist Abandonment">>
+	<<set $heat -= 1>>
+<</link>>
+
+<<link "Surrender and negotiate" "Heist Surrender">>
+	<<set $heat to 5>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="62" name="Heist Escape" tags="chapter5 crime consequence">
+You make it to the Underhollow with the crate intact. Kessa meets you in the dark and counts the proceeds: enough to cover your debt with gold left over.
+
+But you're now a thief with Guild and Militia heat. Your name is poison above ground.
+
+<<set $gold += 85>>
+<<set $wanted_by_hunters to true>>
+
+<<link "Continue to Night Ledger" "Night Ledger Day 5">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="63" name="Heist Abandonment" tags="chapter5 crime consequence">
+You drop the crate and run. The Militia seizes it, investigates, and finds evidence pointing to House Ythrel's own employees. The scandal is huge.
+
+You're clean but empty-handed. No profit from the theft, but also no immediate heat.
+
+<<link "Back to Market Row" "Market Row Day 5">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="64" name="Heist Surrender" tags="chapter5 crime consequence">
+Captain Vess takes you into custody. She questions you for hours but doesn't beat you. Instead, she offers a deal: become a Militia informant within the Underhollow, and the theft charge disappears.
+
+You've just traded one form of servitude for another.
+
+<<set $reputation_militia += 1>>
+
+<<link "Back to Market Row (as an informant)" "Night Ledger Day 5">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="65" name="Guild Betrayal Peace" tags="chapter5 politics">
+You walk into the Guildhall and tell them everything: House Ythrel's price fixing, the Militia's independent operations, Kessa's smuggling network. Everything.
+
+The Guild moves immediately. Arrests are made. Operations are shut down. And you're given a formal letter of thanks and a hundred gold piece reward.
+
+You're alive, clean, and almost solvent. But you've made powerful enemies.
+
+<<set $gold += 100>>
+<<set $reputation_guild += 3>>
+<<set $reputation_nobles -= 2>>
+<<set $reputation_militia -= 2>>
+<<set $reputation_underworld -= 2>>
+
+<<link "Back to Market Row" "Market Row Day 5">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="66" name="Night Ledger Day 5" tags="chapter5 reflection">
+Two days left. And you're either loaded, desperate, or marked by someone who will never forget.
+
+<div class="warning">Day 5 Passed. 2 days until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Heat: $heat</div>
+
+<<if $gold gte $debt>>
+You have enough to pay. This ends when you choose.
+<</if>>
+
+<<set $day to 6>>
+
+[[Rise for Day 6->Market Row Day 6]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="67" name="Market Row Day 6" tags="chapter6 hub day6 penultimate">
+One day remains. The debt is due tomorrow.
+
+The market is either thriving under your leadership, or burning under the weight of war between factions. Collectors are either leaving you alone or preparing for final seizure. And somewhere in all this, you have to find closure.
+
+<div class="stats">Gold: $gold | Debt: $debt (1 day remaining) | Day: $day | Heat: $heat</div>
+
+<<if $gold gte $debt>>
+<<link "Walk to Dusvar and settle the account" "Debt Paid Ending">>
+	<<set $debt_paid to true>>
+<</link>>
+
+<<link "Celebrate the victory with one last market day" "Day 6 Victory Lap">>
+<</link>>
+<<else>>
+<<link "Make one final push" "Ledger Day 6">>
+<</link>>
+
+<<link "Accept your fate and close the stall" "Stall Closing">>
+<</link>>
+<</if>>
+
+<<link "End the day early" "Night Ledger Day 6">>
+	<<set $day to 7>>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="68" name="Day 6 Victory Lap" tags="chapter6 success">
+You have the gold. The debt will be gone tomorrow. Today, you're a merchant who survived.
+
+The Sunless Concord buyer buys again. Thess nods respect from across the row. Even Dusvar's collectors give you space — they know payment is coming.
+
+<<set $gold += 30>>
+
+Hollowreach is yours now.
+
+<<link "Sleep well" "Night Ledger Day 6">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="69" name="Ledger Day 6" tags="chapter6 economic">
+One last day to find the gold. The market is either generous or cruel depending on your choices.
+
+<<set $gold += 32>>
+
+<<if $gold gte $debt>>
+You've done it. Barely, but you've done it.
+<<else>>
+You're still short. Tomorrow will be very interesting.
+<</if>>
+
+<<link "Back to your lodgings" "Night Ledger Day 6">><</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="70" name="Stall Closing" tags="chapter6 consequence">
+You pack up Stall Seventeen. The duergar locksmith helps without being asked. The drow woman buys your remaining stock at fair prices. Even Thess stops by and leaves a small purse of gold.
+
+"You lasted longer than most," she says. "That means something."
+
+You walk away from the market. Dusvar's collectors will catch you eventually, but for now, you're free.
+
+<<set $reputation_underworld += 1>>
+
+<<link "Fade into the city" "Debt Unpaid Ending">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="71" name="Night Ledger Day 6" tags="chapter6 reflection">
+Tomorrow is the last day. Whatever happens now is inevitable.
+
+<div class="warning">Day 6 Passed. 1 day until debt due.</div>
+
+<div class="stats">Gold: $gold | Debt: $debt | Nobles: $reputation_nobles | Guild: $reputation_guild | Underworld: $reputation_underworld | Heat: $heat</div>
+
+<<set $day to 7>>
+
+[[The final day arrives->Market Row Day 7]]
+		</tw-passagedata>
+
+		<tw-passagedata pid="72" name="Market Row Day 7" tags="chapter7 hub day7 final">
+The last day. The debt is due.
+
+All the choices you made have led to this moment. The alliances, the betrayals, the gold, the crime, the risks. Today, Hollowreach determines what you've become.
+
+<div class="stats">Gold: $gold | Debt: $debt (DUE TODAY) | Day: $day</div>
+
+<<if $gold gte $debt>>
+<<link "Walk to Dusvar and settle your debt" "Debt Paid Ending">><</link>>
+<<elseif $debt_paid>>
+<<link "Already settled — claim your future" "Already Settled Ending">><</link>>
+<<elseif $wanted_by_hunters>>
+<<link "Hide in the Underhollow and accept your fate" "Underhollow Exile Ending">><</link>>
+<<else>>
+<<link "Face the collectors with empty pockets" "Debt Unpaid Ending">><</link>>
+
+<<link "Make one desperate last move" "Day 7 Desperation">><</link>>
+<</if>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="73" name="Debt Paid Ending" tags="chapter7 ending success">
+You walk into Dusvar's counting house with the gold. All two hundred — or more, if interest accrued.
+
+Dusvar counts it without expression. "Paid in full," he says. "Collectors are called off. You're clean."
+
+He hands you a release paper. You're free. Your debt is gone. Stall Seventeen is yours without shadow.
+
+The war in Hollowreach continues without you. But you've won your own war.
+
+//THE MARKET: YOU SURVIVED//
+
+**Reputation Summary:**
+- Nobles: <<print $reputation_nobles>>
+- Guild: <<print $reputation_guild>>
+- Underworld: <<print $reputation_underworld>>
+- Militia: <<print $reputation_militia>>
+
+Your future in Hollowreach is what you make of it. But at least you have one.
+		</tw-passagedata>
+
+		<tw-passagedata pid="74" name="Already Settled Ending" tags="chapter7 ending">
+Your debt was already settled — either by Guild servitude, House Ythrel's payment, or Dusvar's mercy.
+
+You're free. The collectors never came. The stall is yours.
+
+Hollowreach whispers your name as a merchant who made it through. That's rare. That's worth something.
+
+//THE MARKET: YOU ENDURED//
+
+**What you became:**
+- Servant of the Guild: Steady pay, no independence
+- Ythrel's agent: Profitable but controlled
+- Dusvar's favorite: Dangerous but respected
+
+Whatever path you took, you're still standing.
+		</tw-passagedata>
+
+		<tw-passagedata pid="75" name="Underhollow Exile Ending" tags="chapter7 ending">
+You never paid Dusvar. Instead, you fled deep into the Underhollow and never emerged.
+
+Kessa gave you sanctuary. You became part of her operation, moved goods through dark passages, and built a new life in the caverns below the caverns.
+
+The market above forgot you. Sometimes, merchants speak of a ghost stall, empty for years, its debt never settled. But ghosts don't collect debts.
+
+//THE MARKET: YOU VANISHED//
+
+You're alive. Free. But no longer part of the city that almost owned you.
+		</tw-passagedata>
+
+		<tw-passagedata pid="76" name="Debt Unpaid Ending" tags="chapter7 ending">
+Dusvar's collectors arrive as the cycle turns to evening.
+
+Ilesh looks almost sad. "You made a good run of it. Most people don't last four days."
+
+They take your stall. They take your stock. They take the key to Stall Seventeen and hang a notice on the door: //Seized for debt resolution//.
+
+You're alive. The debt is gone — they've taken their payment in goods. But Hollowreach is no longer your home.
+
+You disappear into the city's margins, another failed merchant, another story the market tells about the dangers of ambition.
+
+//THE MARKET: YOU FELL//
+
+But you survived. In Hollowreach, survival alone is sometimes enough.
+		</tw-passagedata>
+
+		<tw-passagedata pid="77" name="Day 7 Desperation" tags="chapter7 danger">
+With no gold and one day left, you're cornered. There's only one play left: rob Dusvar directly.
+
+It's suicide. But so is facing the collectors empty-handed.
+
+Kessa offers to help. "One last job," she says. "His personal vault, midnight, you and me and three other Underhollow crew. Split four ways, you get enough to pay the debt three times over. But Dusvar never forgives theft."
+
+<<link "Attempt the vault robbery" "Vault Heist Final">>
+	<<set $heat += 5>>
+<</link>>
+
+<<link "Accept defeat instead" "Debt Unpaid Ending">>
+<</link>>
+		</tw-passagedata>
+
+		<tw-passagedata pid="78" name="Vault Heist Final" tags="chapter7 danger final">
+The heist is a disaster.
+
+Dusvar was expecting this. He has wards, protections, and—worst of all—backup hidden in the vault itself. Kessa dies blocking your escape. Two crew members are captured. You barely make it out with a handful of gems that might be worth fifty gold.
+
+You're alive. Your debt remains. And the lender is now hunting you personally, not through collectors.
+
+//THE MARKET: YOU LOST EVERYTHING//
+
+You disappear into the Underhollow permanently. Dusvar's hunt dies eventually. But he never forgets. Neither will you.
+		</tw-passagedata>
+
 	</tw-storydata>
 </body>
 </html>
